@@ -1,80 +1,112 @@
 {% extends "base.html" %}
 {% from "partials/privacy_trust.html" import privacy_trust %}
 
-{% block title %}SocialGreetings — Love Messages cards{% endblock %}
+{% block title %}Social Greetings — your chats, printed{% endblock %}
+{% block og_title %}Social Greetings — your chats, printed{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/card_film.css') }}">
 {% endblock %}
 
 {% block content %}
 <section class="hero">
     <div class="hero-bg"></div>
-    <div class="hero-content">
-        <div class="hero-badge">From your chats to wonderful</div>
-        <h1>Your love messages.<br><span class="gradient-text">Beautifully printed.</span></h1>
-        <p class="hero-sub">
-            Upload your WhatsApp, iMessage, or Messenger history and turn every loving message
-            into a personalised greeting card — private, secure, and ready to print.
-        </p>
-        <div class="hero-actions">
-            <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">Create Love Messages card</a>
-            <a href="{{ url_for('privacy') }}" class="btn btn-ghost btn-lg">How we protect your data</a>
-        </div>
-        <div class="social-proof">
-            <div class="avatar-stack">
-                <span class="mini-avatar" style="background:#c97b84">K</span>
-                <span class="mini-avatar" style="background:#8fa88a">C</span>
-                <span class="mini-avatar" style="background:#d4a574">A</span>
+    <div class="hero-inner">
+        <div class="hero-content">
+            <div class="hero-badge"><span class="hero-badge-dot"></span> WhatsApp · iMessage · Messenger</div>
+            <h1>All the <span class="love-mark">love</span> you've ever shared.<br><span class="gradient-text">On paper.</span></h1>
+            <p class="hero-sub">
+                Upload a chat export and we pull out the messages that matter — then print them
+                as a real greetings card that looks exactly like your conversation.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">Make my card</a>
+                <a href="{{ url_for('landing') }}#how-it-works" class="btn btn-ghost btn-lg">See how it works</a>
             </div>
-            <span>Made for real conversations between real people</span>
+            <div class="social-proof">
+                <div class="avatar-stack">
+                    <span class="mini-avatar" style="background:#0b7a6b">K</span>
+                    <span class="mini-avatar" style="background:#ec4e7b">C</span>
+                    <span class="mini-avatar" style="background:#25d366">A</span>
+                </div>
+                <span>No account. No linking. Your chat is deleted in 30 minutes.</span>
+            </div>
+        </div>
+        <div class="hero-preview">
+            {% include "partials/card_film.html" %}
         </div>
     </div>
-    <div class="hero-preview">
-        {% include "partials/card_film.html" %}
+</section>
+
+<section class="bento">
+    <h2 class="section-title">Not a greetings card. <span class="love-mark">Your</span> greetings card.</h2>
+
+    <div class="bento-grid">
+        <article class="bento-card bento-card--wide bento-card--chat">
+            <div class="bento-body">
+                <h3>We find the <span class="love-mark">love</span></h3>
+                <p>
+                    All the small things you said you loved about them — pulled out of
+                    thousands of messages and laid out exactly like the app you talk in.
+                </p>
+            </div>
+            <div class="chat-demo" aria-hidden="true">
+                <div class="chat-demo-thread">
+                    <span class="demo-bubble demo-bubble--in"><span class="love-mark">love</span> your terrible jokes</span>
+                    <span class="demo-bubble demo-bubble--out"><span class="love-mark">love</span> how you make coffee</span>
+                    <span class="demo-bubble demo-bubble--in"><span class="love-mark">love</span> Sunday mornings</span>
+                    <span class="demo-bubble demo-bubble--out"><span class="love-mark">love</span> that it's you</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="bento-card bento-card--love">
+            <span class="bento-emoji">💌</span>
+            <h3>Real print, real paper</h3>
+            <p>A 5×7 card on proper stock, posted to your door — or download the PDF and print it yourself.</p>
+        </article>
+
+        <article class="bento-card bento-card--stat">
+            <span class="bento-stat">829</span>
+            <p>messages fitted onto a single front cover in our last test print.</p>
+        </article>
+
+        <article class="bento-card">
+            <span class="bento-emoji">🔒</span>
+            <h3>Gone in 30 minutes</h3>
+            <p>Encrypted while it exists, auto-deleted after half an hour. Never sold, never trained on, never shared.</p>
+        </article>
+
+        <article class="bento-card bento-card--inside">
+            <h3>Write the inside yourself</h3>
+            <p class="bento-handwriting">There wasn't room for everything I love about you.</p>
+            <p>Pick the font, the size and the colour. Say the thing you never typed.</p>
+        </article>
     </div>
 </section>
 
 {{ privacy_trust() }}
 
-<section class="features">
-    <div class="feature-card">
-        <div class="feature-icon">📱</div>
-        <h3>Upload your chat</h3>
-        <p>Export from WhatsApp, iMessage, or Messenger — drop the .txt file. No account linking needed.</p>
-    </div>
-    <div class="feature-card">
-        <div class="feature-icon">💚</div>
-        <h3>Love Messages collage</h3>
-        <p>Every message about things you love and moments you share — packed onto a themed chat card.</p>
-    </div>
-    <div class="feature-card">
-        <div class="feature-icon">🔒</div>
-        <h3>Private by design</h3>
-        <p>Auto-deleted in 30 minutes. Delete anytime. Your chats are never sold or shared.</p>
-    </div>
-</section>
-
 <section id="how-it-works" class="how-it-works">
-    <h2>How it works</h2>
+    <h2>Three steps, about two minutes</h2>
     <div class="steps">
         <div class="step">
             <span class="step-num">1</span>
-            <h4>Export your chat</h4>
-            <p>Export from your messaging app as a .txt file (without media).</p>
+            <h4>Export the chat</h4>
+            <p>WhatsApp, iMessage or Messenger — export as a .txt file, without media. We'll show you how.</p>
         </div>
         <div class="step">
             <span class="step-num">2</span>
-            <h4>Upload &amp; personalise</h4>
-            <p>Upload the file, choose orientation, and tell us who the card is for.</p>
+            <h4>Upload and personalise</h4>
+            <p>Drop the file in, choose who it's for, pick portrait or landscape, and write your inside message.</p>
         </div>
         <div class="step">
             <span class="step-num">3</span>
-            <h4>Preview &amp; order</h4>
-            <p>Flip through your card pages, edit your inside message, then download a PDF or order a print.</p>
+            <h4>Print or post</h4>
+            <p>Flip through every page, then download a print-ready PDF or order the real thing.</p>
         </div>
     </div>
-    <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">Get started</a>
+    <a href="{{ url_for('create') }}" class="btn btn-primary btn-lg">Make my card</a>
 </section>
 {% endblock %}

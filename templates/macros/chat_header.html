@@ -128,10 +128,11 @@
 
 {% macro card_back_logo() %}
 <div class="card-page-back">
-    <div class="back-logo">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="SocialGreetings" class="sg-logo">
-        <p class="back-slogan">Turn your conversations into keepsakes.</p>
+    <div class="back-label">
+        <img src="{{ url_for('static', filename='img/logo-compact.svg') }}" alt="" class="back-mark">
+        <span class="back-wordmark"><strong>Social</strong>Greetings</span>
     </div>
+    <p class="back-url">socialgreetings.com</p>
 </div>
 {% endmacro %}
 

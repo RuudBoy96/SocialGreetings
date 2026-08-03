@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}FAQ — SocialGreetings{% endblock %}
+{% block title %}FAQ — Social Greetings{% endblock %}
 
 {% block content %}
 <section class="content-page">
     <div class="content-page-header">
         <h1>Frequently asked questions</h1>
-        <p class="content-lead">Privacy, security, and how Love Messages cards work.</p>
+        <p class="content-lead">Straight answers about your chats, your privacy, and how Love Messages cards work.</p>
     </div>
 
     <div class="faq-section">
@@ -15,7 +15,7 @@
         <details class="faq-item">
             <summary>Is my WhatsApp chat safe when I upload it?</summary>
             <p>
-                Yes — we treat your upload as private and temporary. Your .txt file is processed on our server to build your card,
+                Yes — your chat stays private and temporary. Your .txt file is processed on our server to build your card,
                 then deleted immediately. The resulting card data is kept for 30 minutes and then auto-deleted.
                 You can also hit <strong>Delete now</strong> on your card preview to remove everything right away.
                 Read our full <a href="{{ url_for('privacy') }}">Privacy Policy</a>.
@@ -57,7 +57,7 @@
         <details class="faq-item">
             <summary>Are my chats sent to AI services?</summary>
             <p>
-                No. Your chat export is processed locally on our server using our own code — we do not send your messages
+                No. Your chat export is processed on our own server using our own code — we do not send your messages
                 to OpenAI or other third-party AI services.
             </p>
         </details>
@@ -81,7 +81,7 @@
     </div>
 
     <div class="faq-section">
-        <h2 class="faq-section-title">Product</h2>
+        <h2 class="faq-section-title">Your card</h2>
 
         <details class="faq-item">
             <summary>Why does my preview have a watermark?</summary>
@@ -118,8 +118,9 @@
         <details class="faq-item">
             <summary>What is a Love Messages card?</summary>
             <p>
-                A greeting card whose front pages are a collage of every message in your chat about things you love
-                and moments you share — styled like your real messaging app (WhatsApp, iMessage, or Messenger).
+                A card whose front pages are a collage of every message in your chat about the things you love
+                and the moments you share — laid out like the app you actually talk in (WhatsApp, iMessage, or Messenger),
+                then printed for real life.
             </p>
         </details>
 

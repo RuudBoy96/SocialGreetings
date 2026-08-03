@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Order your Love Messages card — SocialGreetings{% endblock %}
+{% block title %}Order your Love Messages card — Social Greetings{% endblock %}
 
 {% block extra_head %}<meta name="card-id" content="{{ card.card_id }}">{% endblock %}
 
@@ -45,7 +45,7 @@
     padding: 0.4rem 0.75rem;
     background: var(--surface);
     border-radius: 999px;
-    border: 1px solid rgba(61, 54, 50, 0.08);
+    border: 1px solid var(--surface-3);
 }
 
 .order-step-num {
@@ -55,7 +55,7 @@
     align-items: center;
     justify-content: center;
     background: var(--primary);
-    color: white;
+    color: var(--surface);
     border-radius: 50%;
     font-size: 0.7rem;
     font-weight: 700;
@@ -66,7 +66,7 @@
 .order-specs,
 .privacy-note {
     background: var(--surface);
-    border: 1px solid rgba(61, 54, 50, 0.08);
+    border: 1px solid var(--surface-3);
     border-radius: var(--radius);
     padding: 1.5rem;
     margin-bottom: 1.5rem;
@@ -76,6 +76,7 @@
 .checkout-panel h2 {
     margin: 0 0 1rem;
     font-size: 1rem;
+    color: var(--primary-dark);
 }
 
 .summary-grid {
@@ -101,7 +102,7 @@
 .inside-preview {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid rgba(61, 54, 50, 0.08);
+    border-top: 1px solid var(--surface-3);
 }
 
 .inside-preview blockquote {
@@ -126,14 +127,21 @@
 .checkout-field select {
     width: 100%;
     padding: 0.55rem 0.75rem;
-    border-radius: 8px;
-    border: 1px solid rgba(61, 54, 50, 0.15);
+    border-radius: 10px;
+    border: 1px solid var(--surface-3);
     font: inherit;
+    color: var(--text);
     background: var(--surface-2);
 }
 
+.checkout-field select:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 1px;
+    border-color: var(--primary);
+}
+
 .price-breakdown {
-    border-top: 1px solid rgba(61, 54, 50, 0.08);
+    border-top: 1px solid var(--surface-3);
     margin-top: 1rem;
     padding-top: 1rem;
 }
@@ -149,10 +157,10 @@
 .price-row--total {
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--text);
+    color: var(--primary-dark);
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px dashed rgba(61, 54, 50, 0.12);
+    border-top: 1px dashed var(--surface-3);
 }
 
 .checkout-status {
@@ -163,7 +171,8 @@
 }
 
 .checkout-status.is-error {
-    color: #b44;
+    color: var(--danger);
+    font-weight: 600;
 }
 
 .order-actions {
@@ -176,6 +185,7 @@
 .order-specs h3 {
     margin: 0 0 0.75rem;
     font-size: 0.95rem;
+    color: var(--primary-dark);
 }
 
 .order-specs ul {
@@ -188,13 +198,16 @@
 
 .privacy-note {
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--text);
     line-height: 1.6;
     text-align: center;
+    background: var(--love-tint);
+    border-color: var(--love-soft);
 }
 
 .privacy-note a {
-    color: var(--primary);
+    color: var(--primary-dark);
+    font-weight: 600;
 }
 
 .privacy-note [data-delete-card] {
@@ -219,7 +232,7 @@
 <section class="order-page">
     <div class="order-header">
         <h1>Order your Love Messages card</h1>
-        <p>We print and ship your card — watermark-free artwork, delivered to your door.</p>
+        <p>We print the messages you love and post them to your door — watermark-free artwork, ready to give.</p>
     </div>
 
     <div class="order-steps">
@@ -229,7 +242,7 @@
     </div>
 
     <div class="order-summary">
-        <h2>Card summary</h2>
+        <h2>Your card</h2>
         <div class="summary-grid">
             <div class="summary-item">
                 <label>Card type</label>

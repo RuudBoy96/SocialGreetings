@@ -1,20 +1,49 @@
 :root {
-    --bg: #faf7f2;
-    --surface: #fff9f5;
-    --surface-2: #f5efe8;
-    --text: #3d3632;
-    --text-muted: #7a726c;
-    --primary: #c97b84;
-    --primary-light: #d4959c;
-    --accent: #8fa88a;
-    --accent-2: #d4a574;
-    --gradient: linear-gradient(135deg, #c97b84 0%, #e8a598 45%, #f5d0c5 100%);
-    --gradient-text: linear-gradient(135deg, #a85563 0%, #8f4550 55%, #7d3f4a 100%);
-    --gradient-btn: linear-gradient(135deg, #b86a73 0%, #c97b84 50%, #d4959c 100%);
-    --btn-solid: #b86a73;
-    --radius: 16px;
-    --shadow: 0 8px 32px rgba(61, 54, 50, 0.1);
-    --danger: #c45c5c;
+    /* Surfaces — doodle-paper cream taken from the printed card stock */
+    --bg: #f7f3ec;
+    --surface: #fffdf9;
+    --surface-2: #f1eae0;
+    --surface-3: #e6dcce;
+
+    /* Ink */
+    --text: #14201d;
+    --text-muted: #5f6d68;
+
+    /* Chat green — primary brand */
+    --primary: #0b7a6b;
+    --primary-dark: #075e54;
+    --primary-light: #12a150;
+    --primary-bright: #25d366;
+
+    /* Love pink — the highlighter that marks every "love" */
+    --love: #ec4e7b;
+    --love-soft: #f7a8b8;
+    --love-tint: #ffe6ec;
+    --heart: #ff3b5c;
+
+    /* Chat bubbles, reused as UI accents */
+    --bubble-sent: #d9fdd3;
+    --bubble-received: #ffffff;
+
+    --accent: #25d366;
+    --accent-2: #f7a8b8;
+
+    --gradient: linear-gradient(135deg, #075e54 0%, #0b7a6b 50%, #25d366 100%);
+    --gradient-text: linear-gradient(120deg, #075e54 0%, #0b7a6b 48%, #12a150 100%);
+    --gradient-love: linear-gradient(135deg, #ec4e7b 0%, #f7a8b8 100%);
+    --gradient-btn: linear-gradient(135deg, #075e54 0%, #0b7a6b 52%, #12a150 100%);
+    --btn-solid: #0b7a6b;
+
+    --radius: 18px;
+    --radius-lg: 26px;
+    --radius-bubble: 20px;
+    --shadow: 0 8px 32px rgba(11, 40, 34, 0.1);
+    --shadow-lift: 0 18px 44px rgba(11, 40, 34, 0.14);
+    --ring: rgba(11, 122, 107, 0.28);
+    --danger: #d6455c;
+
+    /* Doodle texture, used as a subtle tactile overlay (2026 grain trend) */
+    --doodle: url('../img/whatsapp-wallpaper.png');
 }
 
 * {
@@ -29,9 +58,40 @@ body {
     min-height: 100vh;
 }
 
+h1, h2, h3, h4 {
+    font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+    letter-spacing: -0.03em;
+}
+
 a {
     color: inherit;
     text-decoration: none;
+}
+
+/* Love highlighter — the pink marker that picks out every "love" on the card */
+.love-mark {
+    position: relative;
+    padding: 0.04em 0.22em;
+    border-radius: 0.32em;
+    background: var(--love-soft);
+    color: #4a1024;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Chat bubble used as a UI element across the site */
+.bubble {
+    display: inline-block;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-bubble);
+    background: var(--bubble-received);
+    box-shadow: 0 1px 2px rgba(11, 40, 34, 0.12);
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+.bubble--sent {
+    background: var(--bubble-sent);
 }
 
 /* Navbar */
@@ -39,10 +99,10 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 2rem;
-    background: rgba(250, 247, 242, 0.92);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(61, 54, 50, 0.08);
+    padding: 0.85rem 2rem;
+    background: rgba(247, 243, 236, 0.88);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(11, 40, 34, 0.08);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -51,19 +111,26 @@ a {
 .logo {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: 800;
-    font-size: 1.25rem;
-    color: #8f4550;
-    background: var(--gradient-text);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    gap: 0.55rem;
 }
 
-.logo-icon {
-    -webkit-text-fill-color: initial;
-    font-size: 1.4rem;
+.logo-mark {
+    display: block;
+    border-radius: 10px;
+    flex: none;
+}
+
+.logo-word {
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--primary);
+}
+
+.logo-word strong {
+    font-weight: 800;
+    color: var(--text);
 }
 
 .nav-links {
@@ -104,11 +171,11 @@ a {
     background-image: var(--gradient-btn);
     color: #fff;
     border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 4px 20px rgba(184, 106, 115, 0.35);
+    box-shadow: 0 4px 20px rgba(7, 94, 84, 0.35);
 }
 
 .btn-primary:hover {
-    box-shadow: 0 6px 28px rgba(201, 123, 132, 0.4);
+    box-shadow: 0 6px 28px rgba(11, 122, 107, 0.4);
 }
 
 .btn-ghost {
@@ -168,25 +235,44 @@ a {
 }
 
 /* Hero */
+/* Full-bleed section so the wash spans the viewport on wide screens;
+   the grid inside stays measured. */
 .hero {
+    position: relative;
+    padding: 4.5rem 2rem 6rem;
+    overflow: hidden;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    padding: 4rem 2rem 6rem;
+    gap: 3.5rem;
     max-width: 1200px;
     margin: 0 auto;
     align-items: center;
-    position: relative;
-    overflow: hidden;
 }
 
 .hero-bg {
     position: absolute;
     inset: -20%;
     background:
-        radial-gradient(circle at 20% 50%, rgba(201, 123, 132, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(143, 168, 138, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 60% 80%, rgba(212, 165, 116, 0.1) 0%, transparent 50%);
+        radial-gradient(ellipse 60% 70% at 22% 45%, rgba(11, 122, 107, 0.13) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 78% 22%, rgba(236, 78, 123, 0.11) 0%, transparent 58%),
+        radial-gradient(ellipse 70% 60% at 60% 95%, rgba(37, 211, 102, 0.1) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+/* Doodle grain overlay — tactile paper texture behind the hero */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--doodle);
+    background-size: 620px auto;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
     pointer-events: none;
 }
 
@@ -196,10 +282,12 @@ a {
 }
 
 .hero-badge {
-    display: inline-block;
-    padding: 0.35rem 0.9rem;
-    background: rgba(201, 123, 132, 0.12);
-    border: 1px solid rgba(201, 123, 132, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem;
+    background: rgba(11, 122, 107, 0.1);
+    border: 1px solid rgba(11, 122, 107, 0.22);
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -207,16 +295,25 @@ a {
     margin-bottom: 1.5rem;
 }
 
+.hero-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary-bright);
+    box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.22);
+}
+
 .hero h1 {
-    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-size: clamp(2.6rem, 5.4vw, 4rem);
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.05;
     margin: 0 0 1.25rem;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
 }
 
 .gradient-text {
-    color: #8f4550;
+    color: #075e54;
     background: var(--gradient-text);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -604,9 +701,9 @@ a {
 }
 
 .love-badge {
-    background: rgba(143, 168, 138, 0.15);
-    border: 1px solid rgba(143, 168, 138, 0.35);
-    color: #5a7356;
+    background: var(--love-tint);
+    border: 1px solid rgba(236, 78, 123, 0.32);
+    color: #b02a54;
 }
 
 .stats-badge {
@@ -706,43 +803,172 @@ a {
 }
 
 /* Features */
-.features {
+/* Bento grid — modular 2026 layout */
+.bento {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 1rem 2rem 5rem;
+}
+
+.section-title {
+    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+    line-height: 1.12;
+    margin: 0 0 2.25rem;
+    max-width: 20ch;
+}
+
+.bento-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 2rem 5rem;
+    gap: 1.1rem;
 }
 
-.feature-card {
+.bento-card {
+    position: relative;
     background: var(--surface);
-    border: 1px solid rgba(61, 54, 50, 0.08);
-    border-radius: var(--radius);
-    padding: 2rem;
-    transition: border-color 0.2s, transform 0.2s;
+    border: 1px solid rgba(11, 40, 34, 0.09);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.feature-card:hover {
-    border-color: rgba(201, 123, 132, 0.35);
-    transform: translateY(-4px);
+.bento-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--ring);
+    box-shadow: var(--shadow-lift);
 }
 
-.feature-icon {
-    font-size: 2rem;
-    margin-bottom: 1rem;
+.bento-card--wide {
+    grid-column: span 2;
 }
 
-.feature-card h3 {
+.bento-card h3 {
     margin: 0 0 0.5rem;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
 }
 
-.feature-card p {
+.bento-card p {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.bento-emoji {
+    display: block;
+    font-size: 1.9rem;
+    margin-bottom: 0.9rem;
+}
+
+/* Chat showcase tile */
+.bento-card--chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 1.75rem;
+    align-items: center;
+}
+
+.bento-body {
+    position: relative;
+    z-index: 1;
+}
+
+/* A faithful little WhatsApp thread on doodle stock */
+.chat-demo {
+    background-color: #f4efe9;
+    background-image: var(--doodle);
+    background-size: 300px auto;
+    border-radius: 14px;
+    padding: 0.85rem 0.75rem;
+    box-shadow: inset 0 0 0 1px rgba(17, 27, 33, 0.06);
+}
+
+.chat-demo-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.demo-bubble {
+    position: relative;
+    max-width: 88%;
+    padding: 0.38rem 0.6rem;
+    border-radius: 7.5px;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: #111b21;
+    box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+
+.demo-bubble--in {
+    align-self: flex-start;
+    background: #ffffff;
+    border-top-left-radius: 0;
+}
+
+.demo-bubble--out {
+    align-self: flex-end;
+    background: #d9fdd3;
+    border-top-right-radius: 0;
+}
+
+/* Love tile */
+.bento-card--love {
+    background: linear-gradient(150deg, var(--love-tint) 0%, var(--surface) 78%);
+    border-color: rgba(236, 78, 123, 0.22);
+}
+
+/* Stat tile */
+.bento-card--stat {
+    background: linear-gradient(150deg, var(--primary-dark) 0%, var(--primary) 100%);
+    border-color: transparent;
+    color: #fff;
+}
+
+.bento-card--stat p {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.bento-stat {
+    display: block;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.5rem;
+}
+
+/* Inside-message tile */
+.bento-handwriting {
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: var(--primary-dark);
+    margin: 0.85rem 0 0.9rem;
+}
+
+@media (max-width: 900px) {
+    .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bento-card--wide {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 620px) {
+    .bento-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bento-card--wide,
+    .bento-card--chat {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+    }
 }
 
 /* How it works */
@@ -768,14 +994,15 @@ a {
 
 .step-num {
     display: inline-flex;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     align-items: center;
     justify-content: center;
     background: var(--gradient);
     border-radius: 50%;
     font-weight: 700;
     font-size: 0.9rem;
+    color: #fff;
     margin-bottom: 1rem;
 }
 
@@ -814,7 +1041,7 @@ a {
 
 .upload-zone {
     position: relative;
-    border: 2px dashed rgba(201, 123, 132, 0.4);
+    border: 2px dashed rgba(11, 122, 107, 0.4);
     border-radius: var(--radius);
     padding: 3rem 2rem;
     text-align: center;
@@ -827,7 +1054,7 @@ a {
 .upload-zone:hover,
 .upload-zone.dragover {
     border-color: var(--primary-light);
-    background: rgba(201, 123, 132, 0.05);
+    background: rgba(11, 122, 107, 0.05);
 }
 
 .upload-zone input[type="file"] {
@@ -971,10 +1198,32 @@ a {
 /* Footer */
 .footer {
     text-align: center;
-    padding: 2rem;
+    padding: 3rem 2rem 2.5rem;
     color: var(--text-muted);
     font-size: 0.8rem;
-    border-top: 1px solid rgba(61, 54, 50, 0.08);
+    border-top: 1px solid rgba(11, 40, 34, 0.08);
+    background: var(--surface-2);
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+    font-family: 'Bricolage Grotesque', Inter, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--primary);
+}
+
+.footer-brand strong {
+    font-weight: 800;
+    color: var(--text);
+}
+
+.footer-brand img {
+    border-radius: 9px;
 }
 
 .footer-links {
@@ -982,6 +1231,7 @@ a {
     gap: 1.25rem;
     justify-content: center;
     margin-bottom: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .footer-links a {
@@ -995,9 +1245,10 @@ a {
 
 /* Responsive */
 @media (max-width: 900px) {
-    .hero {
+    .hero-inner {
         grid-template-columns: 1fr;
         text-align: center;
+        gap: 2rem;
     }
 
     .product-cards {

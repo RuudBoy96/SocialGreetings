@@ -93,13 +93,13 @@ WATERMARK_CSS = """
         -35deg,
         transparent,
         transparent 48px,
-        rgba(201, 123, 132, 0.07) 48px,
-        rgba(201, 123, 132, 0.07) 49px
+        rgba(236, 78, 123, 0.07) 48px,
+        rgba(236, 78, 123, 0.07) 49px
     );
 }
 .preview-watermark-layer::before,
 .card-page.has-preview-watermark::before {
-    content: "SocialGreetings · Preview";
+    content: "Social Greetings · Preview";
     position: absolute;
     inset: 0;
     z-index: 51;
@@ -110,7 +110,7 @@ WATERMARK_CSS = """
     font: 700 1.35rem/1.2 system-ui, sans-serif;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: rgba(201, 123, 132, 0.28);
+    color: rgba(236, 78, 123, 0.28);
     transform: rotate(-28deg);
     white-space: nowrap;
 }
@@ -706,7 +706,7 @@ def card_pdf(card_id: str):
         return redirect(url_for("order_card", card_id=card_id))
 
     suffix = "preview" if show_watermark else "print"
-    filename = f"socialgreetings-love-card-{suffix}.pdf"
+    filename = f"social-greetings-love-card-{suffix}.pdf"
     return Response(
         pdf_bytes,
         mimetype="application/pdf",
@@ -839,7 +839,7 @@ def checkout_card(card_id: str):
                 "price_data": {
                     "currency": "gbp",
                     "product_data": {
-                        "name": "Love Messages greeting card",
+                        "name": "Love Messages greetings card",
                         "description": f"Printed card for {card_data.get('receiver_name', 'your recipient')}",
                     },
                     "unit_amount": total_line,
@@ -1023,5 +1023,5 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     debug = os.environ.get("FLASK_DEBUG", "true").lower() in ("1", "true", "yes")
     host = os.environ.get("FLASK_HOST", "0.0.0.0")
-    print(f"SocialGreetings running at http://{host}:{port}")
+    print(f"Social Greetings running at http://{host}:{port}")
     app.run(debug=debug, port=port, host=host, threaded=True)

@@ -1,10 +1,12 @@
 /* ── Platform themes via data-platform on .card-page ── */
 
+/* WhatsApp as it looks today: light header with dark text, green kept as an
+   accent on the mic button only. */
 .card-page {
-    --chat-header-bg: #008069;
-    --chat-header-text: #ffffff;
-    --chat-header-status: rgba(255, 255, 255, 0.85);
-    --chat-bg: #fefdf9;
+    --chat-header-bg: #ffffff;
+    --chat-header-text: #111b21;
+    --chat-header-status: #667781;
+    --chat-bg: #f4efe9;
     --chat-bg-image: none;
     --chat-bg-size: auto;
     --chat-sent: #d9fdd3;
@@ -15,19 +17,21 @@
     --chat-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --bubble-radius: 7.5px;
     --bubble-tail: block;
-    --inside-bg: #faf8f5;
+    --inside-bg: #fffdf9;
 }
 
 .card-page[data-platform="whatsapp"],
 .card-page[data-platform="auto"] {
-    --chat-header-bg: #008069;
+    --chat-header-bg: #ffffff;
+    --chat-header-text: #111b21;
+    --chat-header-status: #667781;
     --chat-sent: #d9fdd3;
     --chat-received: #ffffff;
-    --chat-bg: #fefdf9;
+    --chat-bg: #f4efe9;
     --chat-bg-image: url("../img/whatsapp-wallpaper.png");
     --chat-bg-size: 100% auto;
     background-image: none;
-    background-color: #fefdf9;
+    background-color: #f4efe9;
 }
 
 .card-page[data-platform="whatsapp"] .chat-body,
@@ -364,29 +368,60 @@
 .card-page-back {
     flex: 1;
     position: relative;
-    background: var(--inside-bg);
+    background-color: var(--inside-bg);
+    background-image: url('../img/whatsapp-wallpaper.png');
+    background-size: 118% auto;
+    background-repeat: repeat;
     display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-.back-logo {
+/* Printed back cover: doodle stock with a clean label carrying the mark */
+.back-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(255, 253, 249, 0.94);
+    padding: 26px 38px;
+    border-radius: 6px;
+    max-width: 74%;
+}
+
+.back-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: block;
+    flex: none;
+}
+
+.back-wordmark {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #0b7a6b;
+    white-space: nowrap;
+}
+
+.back-wordmark strong {
+    font-weight: 800;
+    color: #14201d;
+}
+
+.back-url {
     position: absolute;
-    bottom: 20px;
-    right: 20px;
-    left: auto;
-    text-align: right;
-    opacity: 0.95;
-}
-
-.sg-logo { height: auto; width: auto; display: block; max-width: 100px; margin-left: auto; }
-
-.back-slogan {
-    margin: 3px 0 0;
-    font-size: 7px;
-    line-height: 1.3;
-    color: #8f4550;
-    opacity: 0.85;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 8px;
+    letter-spacing: 0.06em;
+    color: #5f6d68;
     font-family: Inter, -apple-system, sans-serif;
     font-weight: 500;
 }
@@ -462,7 +497,7 @@
 
 /* WhatsApp footer */
 .whatsapp-footer {
-    background: #f0f2f5;
+    background: #f4efe9;
 }
 
 .whatsapp-footer .chat-input-row {
@@ -487,7 +522,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #008069;
+    background: #25d366;
     color: #ffffff;
 }
 

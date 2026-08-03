@@ -144,7 +144,7 @@ body.has-preview-watermark .preview-watermark-layer {
 
 @media print {
     body.has-preview-watermark .card-page::after {
-        content: "SocialGreetings · Preview";
+        content: "Social Greetings · Preview";
         position: absolute;
         inset: 0;
         z-index: 100;
@@ -154,7 +154,7 @@ body.has-preview-watermark .preview-watermark-layer {
         font: 700 24pt/1.2 system-ui, sans-serif;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: rgba(201, 123, 132, 0.28);
+        color: rgba(236, 78, 123, 0.28);
         transform: rotate(-28deg);
         pointer-events: none;
     }

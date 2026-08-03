@@ -1,19 +1,24 @@
-{% macro card_film_persona(slug, name, emoji, avatar_file, bubbles, inside_text, inside_sign, delayed=false) %}
+{# One animated sample card: front collage / inside message / back cover.
+   `bubbles` is site-authored marketing copy, so highlighting "love" with
+   markup here is safe. #}
+{% macro card_film_persona(slug, name, avatar_file, bubbles, inside_text, inside_sign, delayed=false) %}
 <div class="card-film-persona card-film-persona--{{ slug }}">
     <div class="card-film-card{% if delayed %} card-film-card--delayed{% endif %}">
         <div class="cf-page cf-page--front{% if delayed %} cf-page--delayed{% endif %}">
             <div class="cf-header">
+                <span class="cf-back" aria-hidden="true"></span>
                 <span class="cf-avatar">
                     <img src="{{ url_for('static', filename='img/' ~ avatar_file) }}" alt="">
                 </span>
                 <span class="cf-contact">
-                    <strong>{{ name }} {{ emoji }}</strong>
+                    <strong>{{ name }}</strong>
                     <small>online</small>
                 </span>
+                <span class="cf-header-actions" aria-hidden="true"></span>
             </div>
             <div class="cf-collage cf-collage--dense">
                 {% for bubble in bubbles %}
-                <span class="cf-bubble cf-bubble--dense {{ bubble.dir }}">{{ bubble.text }}</span>
+                <span class="cf-bubble cf-bubble--dense {{ bubble.dir }}">{{ bubble.text | replace('love', '<span class="cf-love">love</span>') | safe }}</span>
                 {% endfor %}
             </div>
             <div class="cf-footer" aria-hidden="true">
@@ -29,8 +34,8 @@
         </div>
 
         <div class="cf-page cf-page--back{% if delayed %} cf-page--delayed{% endif %}">
-            <span class="cf-logo">SocialGreetings</span>
-            <span class="cf-back-sub">Turn your conversations into keepsakes.</span>
+            <span class="cf-logo"><img src="{{ url_for('static', filename='img/logo-compact.svg') }}" alt=""><em><strong>Social</strong>Greetings</em></span>
+            <span class="cf-back-sub">socialgreetings.com</span>
         </div>
     </div>
 </div>

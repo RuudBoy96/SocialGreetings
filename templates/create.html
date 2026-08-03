@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% from "partials/privacy_trust.html" import privacy_trust %}
 
-{% block title %}Create Love Messages card — SocialGreetings{% endblock %}
+{% block title %}Create Love Messages card — Social Greetings{% endblock %}
 
 {% block content %}
 <section class="create-page create-page-wide">
     <div class="create-header">
-        <div class="card-type-badge love-badge">💚 Love Messages</div>
-        <h1>Create your Love Messages card</h1>
-        <p>Upload a chat export — we'll pack every love message into a themed collage card.</p>
+        <div class="card-type-badge love-badge">💌 Love Messages</div>
+        <h1>Let's find all the <span class="love-mark">love</span></h1>
+        <p>Drop in a chat export and we'll pull out the messages that matter, then lay them out exactly like your conversation.</p>
     </div>
 
     {{ privacy_trust(compact=true) }}
@@ -42,7 +42,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary btn-lg btn-full" id="submit-btn" disabled>
-            Generate card
+            Make my card
         </button>
     </form>
 

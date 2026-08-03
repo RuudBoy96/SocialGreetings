@@ -110,9 +110,9 @@ DEFAULT_ZONE_ALIGN = {
 INSIDE_TEXT_COLORS = {
     "charcoal": {"id": "charcoal", "label": "Charcoal", "hex": "#2d2a26"},
     "ink": {"id": "ink", "label": "Ink black", "hex": "#1a1a1a"},
-    "rose": {"id": "rose", "label": "Dusty rose", "hex": "#8f4550"},
-    "burgundy": {"id": "burgundy", "label": "Burgundy", "hex": "#6b2d3a"},
-    "forest": {"id": "forest", "label": "Forest", "hex": "#2d4a3e"},
+    "rose": {"id": "rose", "label": "Love pink", "hex": "#c72a58"},
+    "burgundy": {"id": "burgundy", "label": "Deep red", "hex": "#8f1f38"},
+    "forest": {"id": "forest", "label": "Chat green", "hex": "#0b7a6b"},
     "navy": {"id": "navy", "label": "Navy", "hex": "#1e3a5f"},
     "plum": {"id": "plum", "label": "Plum", "hex": "#5c3d5c"},
     "gold": {"id": "gold", "label": "Warm gold", "hex": "#9a7b4f"},
@@ -158,12 +158,12 @@ INSIDE_MESSAGE_PRESETS = [
     },
     {
         "id": "keepsake",
-        "label": "A keepsake",
+        "label": "Something I can hold",
         "message": "Turned our chats into something I can hold — because you matter.",
     },
     {
         "id": "always",
-        "label": "Always & forever",
+        "label": "Every late-night chat",
         "message": "For every laugh, every late-night chat, and every 'love you' — always.",
     },
 ]

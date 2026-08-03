@@ -54,7 +54,7 @@
 .card-page {
     position: relative;
     border: none;
-    box-shadow: 0 4px 16px rgba(61, 54, 50, 0.12);
+    box-shadow: 0 4px 16px rgba(11, 40, 34, 0.14);
     display: flex;
     flex-direction: column;
     overflow: hidden;

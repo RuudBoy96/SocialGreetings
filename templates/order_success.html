@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Order confirmed — SocialGreetings{% endblock %}
+{% block title %}Order confirmed — Social Greetings{% endblock %}
 
 {% block extra_head %}<meta name="card-id" content="{{ card.card_id }}">{% endblock %}
 
@@ -14,13 +14,23 @@
 }
 
 .confirm-icon {
-    font-size: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    font-size: 2rem;
+    background: var(--bubble-sent);
+    color: var(--primary-dark);
+    border: 1px solid var(--primary-bright);
     margin-bottom: 1rem;
 }
 
 .confirm-page h1 {
     margin: 0 0 0.75rem;
     font-size: 1.85rem;
+    color: var(--primary-dark);
 }
 
 .confirm-page .lead {
@@ -31,7 +41,7 @@
 
 .confirm-card {
     background: var(--surface);
-    border: 1px solid rgba(61, 54, 50, 0.08);
+    border: 1px solid var(--surface-3);
     border-radius: var(--radius);
     padding: 1.5rem;
     text-align: left;
@@ -44,7 +54,7 @@
     gap: 1rem;
     font-size: 0.9rem;
     padding: 0.35rem 0;
-    border-bottom: 1px solid rgba(61, 54, 50, 0.06);
+    border-bottom: 1px solid var(--surface-2);
 }
 
 .confirm-row:last-child {
@@ -73,9 +83,9 @@
 {% block content %}
 <section class="confirm-page">
     <div class="confirm-icon" aria-hidden="true">✓</div>
-    <h1>Thank you — order received!</h1>
+    <h1>Order received — thank you!</h1>
     <p class="lead">
-        Payment confirmed. We're preparing your watermark-free card for printing
+        Payment confirmed. Your messages are on their way to print, watermark-free
         {% if card.prodigi_order_id %} (order {{ card.prodigi_order_id }}){% endif %}.
     </p>
 

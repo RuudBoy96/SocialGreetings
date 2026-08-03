@@ -3,19 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}SocialGreetings{% endblock %}</title>
+    <title>{% block title %}Social Greetings{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Turn your WhatsApp, iMessage or Messenger chats into a printed greetings card. The messages you love, on paper.{% endblock %}">
+    <meta name="theme-color" content="#0b7a6b">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Social Greetings">
+    <meta property="og:title" content="{% block og_title %}Social Greetings{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Turn your chats into a card worth keeping. The messages you love, printed for real life.{% endblock %}">
+    <meta property="og:image" content="{{ url_for('static', filename='img/logo.svg', _external=True) }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo-compact.svg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo-compact.svg') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     {% block extra_css %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
 <body{% block body_class %}{% endblock %}>
     <nav class="navbar">
-        <a href="{{ url_for('landing') }}" class="logo">
-            <span class="logo-icon">💬</span>
-            SocialGreetings
+        <a href="{{ url_for('landing') }}" class="logo" aria-label="Social Greetings home">
+            <img src="{{ url_for('static', filename='img/logo-compact.svg') }}" alt="" class="logo-mark" width="34" height="34">
+            <span class="logo-word"><strong>Social</strong>Greetings</span>
         </a>
         <div class="nav-links">
             <a href="{{ url_for('privacy') }}">Privacy</a>
@@ -39,12 +52,17 @@
     {% block content %}{% endblock %}
 
     <footer class="footer">
+        <div class="footer-brand">
+            <img src="{{ url_for('static', filename='img/logo-compact.svg') }}" alt="" width="30" height="30">
+            <span><strong>Social</strong>Greetings</span>
+        </div>
         <div class="footer-links">
             <a href="{{ url_for('privacy') }}">Privacy</a>
             <a href="{{ url_for('faq') }}">FAQ</a>
             <a href="{{ url_for('landing') }}#how-it-works">How it works</a>
+            <a href="{{ url_for('how_to_export') }}">How to export</a>
         </div>
-        <p>&copy; 2026 SocialGreetings — Turn your conversations into keepsakes.</p>
+        <p>&copy; 2026 Social Greetings — the messages you love, printed for real life.</p>
     </footer>
     {% block extra_js %}{% endblock %}
 </body>
