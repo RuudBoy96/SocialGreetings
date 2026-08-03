@@ -96,6 +96,9 @@
 .collage-body {
     padding: 4px 6px 6px 5px;
     overflow: hidden;
+    /* Isolate this subtree so the fitter's repeated scrollHeight measurements
+       only reflow the bubbles, not the whole card/presenter DOM. */
+    contain: layout paint;
 }
 
 .collage-body .message::before,

@@ -22,6 +22,10 @@ from fulfillment import (
 from order_tokens import clean_access_token, verify_token
 from parsers import detect_participants, extract_contact_name, parse_chat_export
 from platforms import (
+    BUBBLE_DENSITIES,
+    DEFAULT_BUBBLE_DENSITY,
+    LOVE_YOU_PLACEMENTS,
+    DEFAULT_LOVE_YOU_PLACEMENT,
     DEFAULT_SLIDE_CAPTIONS,
     DEFAULT_INSIDE_COLOR,
     INSIDE_FONTS,
@@ -38,6 +42,9 @@ from prodigi_client import ProdigiClient, ProdigiError, card_price_pence, defaul
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "socialgreetings-dev-key")
+# Chat exports are plain text and rarely exceed a few MB. Cap request bodies so a
+# malicious or accidental huge upload can't exhaust server memory.
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 BASE_DIR = Path(__file__).parent
 UPLOAD_DIR = BASE_DIR / "uploads"
@@ -78,6 +85,8 @@ def inject_card_editor_constants():
         "inside_font_sizes": INSIDE_FONT_SIZES,
         "inside_text_colors": INSIDE_TEXT_COLORS,
         "inside_presets": INSIDE_MESSAGE_PRESETS,
+        "bubble_densities": BUBBLE_DENSITIES,
+        "love_you_placements": LOVE_YOU_PLACEMENTS,
     }
 
 
@@ -303,6 +312,12 @@ def load_card_data(card_id: str) -> dict | None:
         return None
 
     data.setdefault("paid", False)
+    data.setdefault("bubble_density", DEFAULT_BUBBLE_DENSITY)
+    if data.get("bubble_density") not in BUBBLE_DENSITIES:
+        data["bubble_density"] = DEFAULT_BUBBLE_DENSITY
+    data.setdefault("love_you_placement", DEFAULT_LOVE_YOU_PLACEMENT)
+    if data.get("love_you_placement") not in LOVE_YOU_PLACEMENTS:
+        data["love_you_placement"] = DEFAULT_LOVE_YOU_PLACEMENT
     data["inside_zones"] = normalize_inside_zones(data)
     return data
 
@@ -463,6 +478,15 @@ def _set_security_headers(response):
     return response
 
 
+@app.errorhandler(413)
+def _handle_too_large(_error):
+    message = "That file is too large. Please upload a chat export under 16 MB."
+    if request.path.startswith("/api/") or request.accept_mimetypes.best == "application/json":
+        return jsonify({"error": message}), 413
+    flash(message, "error")
+    return redirect(request.referrer or url_for("landing"))
+
+
 def resolve_names(form, filename: str, participants: list[str], platform: str = "auto") -> tuple[str, str]:
     receiver_name = form.get("receiver_name", "").strip() or form.get("card_for", "").strip()
     contact_name = form.get("contact_name", "").strip() or extract_contact_name(filename, platform) or ""
@@ -483,8 +507,18 @@ def extract_card_settings(form) -> dict:
     if orientation not in ORIENTATIONS:
         orientation = "portrait"
 
+    density = form.get("bubble_density", DEFAULT_BUBBLE_DENSITY)
+    if density not in BUBBLE_DENSITIES:
+        density = DEFAULT_BUBBLE_DENSITY
+
+    placement = form.get("love_you_placement", DEFAULT_LOVE_YOU_PLACEMENT)
+    if placement not in LOVE_YOU_PLACEMENTS:
+        placement = DEFAULT_LOVE_YOU_PLACEMENT
+
     return {
         "orientation": orientation,
+        "bubble_density": density,
+        "love_you_placement": placement,
         "inside_zones": default_inside_zones(),
         "slide_captions": list(DEFAULT_SLIDE_CAPTIONS),
         "paid": False,
@@ -937,6 +971,16 @@ def update_card(card_id: str):
         card_data["inside_zones"] = zones
 
     card_data["inside_zones"] = normalize_inside_zones(card_data)
+
+    if "bubble_density" in payload:
+        density = payload.get("bubble_density")
+        if density in BUBBLE_DENSITIES:
+            card_data["bubble_density"] = density
+
+    if "love_you_placement" in payload:
+        placement = payload.get("love_you_placement")
+        if placement in LOVE_YOU_PLACEMENTS:
+            card_data["love_you_placement"] = placement
 
     save_card_data(card_id, card_data)
     touch_card(card_id)

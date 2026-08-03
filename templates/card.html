@@ -54,7 +54,11 @@
                 {% endif %}
                 <div class="card-loading-overlay" id="card-loading-overlay">
                     <div class="card-loading-spinner" aria-hidden="true"></div>
-                    <p>Building your card…</p>
+                    <p class="card-loading-title">Building your card…</p>
+                    <div class="card-loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="card-loading-bar">
+                        <span class="card-loading-bar-fill" id="card-loading-bar-fill"></span>
+                    </div>
+                    <p class="card-loading-status" id="card-loading-status" aria-live="polite">Getting started…</p>
                 </div>
 
                 <div class="card-viewer-viewport carousel-viewport" id="card-viewer-viewport">
@@ -108,7 +112,11 @@
                 inside_fonts,
                 inside_font_sizes,
                 inside_text_colors,
-                inside_presets
+                inside_presets,
+                card.bubble_density|default('balanced'),
+                bubble_densities,
+                card.love_you_placement|default('second_page'),
+                love_you_placements
             ) }}
 
             <div class="preview-bottom-ctas no-print">

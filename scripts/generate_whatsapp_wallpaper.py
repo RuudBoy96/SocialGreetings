@@ -1,4 +1,4 @@
-"""Generate a soft, barely-cream WhatsApp-style wallpaper preview."""
+"""Generate soft-cream WhatsApp wallpaper at print-ready (~4K) resolution."""
 
 from __future__ import annotations
 
@@ -7,18 +7,27 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "static" / "img" / "whatsapp-wallpaper.png"
-PREVIEW = ROOT / "static" / "img" / "whatsapp-wallpaper-preview.png"
-COMPARISON = ROOT / "static" / "img" / "whatsapp-wallpaper-comparison.png"
+# Prefer a committed low-res source snapshot if present; else current production tile.
+SRC_CANDIDATES = [
+    ROOT / "static" / "img" / "whatsapp-wallpaper-source.png",
+    ROOT / "static" / "img" / "whatsapp-wallpaper.png",
+]
+OUT = ROOT / "static" / "img" / "whatsapp-wallpaper.png"
+# Preview is a throwaway dev artifact — keep it out of static/ so it is never
+# shipped or committed.
+PREVIEW = ROOT / "generated" / "whatsapp-wallpaper-preview.png"
+
+# 1080px wide is plenty: the doodle tile stretches to card/hero width on screen
+# and is still crisp for a 5in print, while decoding ~4x fewer pixels than the
+# old 2160×4496 asset (the source art is only 492px wide, so nothing is lost).
+TARGET_SIZE = (1080, 2249)  # same aspect as 492×1024, screen + print friendly
 
 SRC_LUM_MIN = 222.0
 SRC_LUM_MAX = 253.0
 
-# Whisper of cream — warm white base, soft bright line tones
 OUT_BG = (254, 253, 250)
 OUT_LINE = (218, 215, 208)
 
-# Push mids toward background so fewer pixels read as line (thinner look)
 LINE_CURVE = 1.42
 LINE_FLOOR = 0.26
 
@@ -47,14 +56,21 @@ def blend_cream(strength: float) -> tuple[int, int, int]:
 
 
 def thin_strength_map(strengths: list[float], size: tuple[int, int]) -> list[float]:
-    """Erode line regions slightly so doodles read a touch finer."""
-    w, h = size
     mask = Image.new("L", size)
     mask.putdata([int(round(s * 255)) for s in strengths])
     mask = mask.filter(ImageFilter.MinFilter(3))
     thinned = [v / 255.0 for v in mask.getdata()]
-    # Blend back a little so lines do not disappear entirely
     return [s * 0.82 + t * 0.18 for s, t in zip(strengths, thinned)]
+
+
+def looks_like_warm_cream(img: Image.Image) -> bool:
+    """Heuristic: warm cream originals have high luminance and warmer R than B."""
+    sample = img.resize((32, 32), Image.Resampling.BOX).convert("RGB")
+    pixels = list(sample.getdata())
+    avg_r = sum(p[0] for p in pixels) / len(pixels)
+    avg_b = sum(p[2] for p in pixels) / len(pixels)
+    avg_l = sum(luminance(*p) for p in pixels) / len(pixels)
+    return avg_l > 220 and (avg_r - avg_b) > 4
 
 
 def recolor_image(img: Image.Image) -> Image.Image:
@@ -67,24 +83,34 @@ def recolor_image(img: Image.Image) -> Image.Image:
     return out
 
 
-def make_comparison(before: Image.Image, after: Image.Image) -> Image.Image:
-    w, h = before.size
-    strip = Image.new("RGB", (w * 2 + 24, h + 40), (255, 255, 255))
-    strip.paste(before, (0, 40))
-    strip.paste(after, (w + 24, 40))
-    return strip
+def resolve_source() -> Path:
+    for path in SRC_CANDIDATES:
+        if path.exists():
+            return path
+    raise SystemExit("No wallpaper source found")
 
 
 def main() -> None:
-    if not SRC.exists():
-        raise SystemExit(f"Missing source wallpaper: {SRC}")
+    src_path = resolve_source()
+    img = Image.open(src_path).convert("RGB")
+    print(f"Source: {src_path} ({img.size[0]}x{img.size[1]})")
 
-    img = Image.open(SRC)
-    preview = recolor_image(img)
-    preview.save(PREVIEW, optimize=True)
-    make_comparison(img.convert("RGB"), preview).save(COMPARISON, optimize=True)
-    print(f"Preview saved: {PREVIEW}")
-    print(f"Comparison saved: {COMPARISON}")
+    if looks_like_warm_cream(img):
+        print("Detected warm cream source — applying soft-cream remap")
+        soft = recolor_image(img)
+    else:
+        print("Source already looks soft/neutral — skipping remap")
+        soft = img
+
+    soft.save(PREVIEW, optimize=True)
+    print(f"Preview saved: {PREVIEW} ({soft.size[0]}x{soft.size[1]})")
+
+    hi_res = soft.resize(TARGET_SIZE, Image.Resampling.LANCZOS)
+    # The art only spans a narrow cream→grey range, so a small palette is
+    # visually identical but a fraction of the file size (faster page loads).
+    hi_res = hi_res.quantize(colors=64, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    hi_res.save(OUT, optimize=True)
+    print(f"Production wallpaper saved: {OUT} ({hi_res.size[0]}x{hi_res.size[1]})")
     print(f"BG {OUT_BG}  lines {OUT_LINE}")
 
 

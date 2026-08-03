@@ -57,6 +57,36 @@
     color: var(--text-muted);
 }
 
+.card-loading-title {
+    color: var(--text) !important;
+}
+
+.card-loading-bar {
+    width: min(220px, 66%);
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(11, 122, 107, 0.14);
+    overflow: hidden;
+}
+
+.card-loading-bar-fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), #14a58f);
+    transition: width 0.4s ease;
+}
+
+.card-loading-status {
+    min-height: 1.1em;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    color: var(--text-muted);
+    text-align: center;
+    transition: opacity 0.2s ease;
+}
+
 @keyframes cardSpin {
     to { transform: rotate(360deg); }
 }
@@ -329,6 +359,60 @@
 
 .personalise-row {
     margin-bottom: 0.85rem;
+}
+
+.density-hint {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.density-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+}
+
+.density-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid rgba(61, 54, 50, 0.12);
+    border-radius: 10px;
+    background: var(--surface-2);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.density-tile:hover {
+    border-color: rgba(236, 78, 123, 0.35);
+}
+
+.density-tile.is-selected {
+    border-color: rgba(236, 78, 123, 0.65);
+    background: rgba(236, 78, 123, 0.08);
+    box-shadow: 0 0 0 2px rgba(236, 78, 123, 0.15);
+}
+
+.density-tile-label {
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--text);
+}
+
+.density-tile-hint {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+    .density-picker {
+        grid-template-columns: 1fr;
+    }
 }
 
 .personalise-label {

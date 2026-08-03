@@ -106,11 +106,11 @@
 </div>
 {% endmacro %}
 
-{% macro inside_editor_panel(inside_zones, inside_fonts, inside_font_sizes, inside_text_colors, inside_presets=none) %}
+{% macro inside_editor_panel(inside_zones, inside_fonts, inside_font_sizes, inside_text_colors, inside_presets=none, bubble_density='balanced', bubble_densities=none, love_you_placement='second_page', love_you_placements=none) %}
 <div class="personalise-panel no-print" id="personalise-panel">
     <div class="personalise-header">
         <h3>Personalise your card</h3>
-        <p>Add a contact photo and write up to three inside messages — each with its own style, position, and colour.</p>
+        <p>Add a contact photo, choose how big the chat bubbles look, and write up to three inside messages.</p>
     </div>
 
     <div class="personalise-row">
@@ -121,12 +121,52 @@
         </div>
     </div>
 
+    {% if bubble_densities %}
+    <div class="personalise-row density-row">
+        <span class="personalise-label">Chat bubble size</span>
+        <p class="density-hint">Larger text shows fewer messages on the front cover.</p>
+        <div class="density-picker" id="density-picker" role="radiogroup" aria-label="Chat bubble size">
+            {% for key, d in bubble_densities.items() %}
+            <button type="button"
+                    class="density-tile{% if d.id == bubble_density %} is-selected{% endif %}"
+                    data-density="{{ d.id }}"
+                    role="radio"
+                    aria-checked="{{ 'true' if d.id == bubble_density else 'false' }}"
+                    title="{{ d.hint }}">
+                <span class="density-tile-label">{{ d.label }}</span>
+                <span class="density-tile-hint">{{ d.hint }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if love_you_placements %}
+    <div class="personalise-row density-row">
+        <span class="personalise-label">“I love you” messages</span>
+        <p class="density-hint">The front page shows the things they love — choose what happens to the “I love you” lines.</p>
+        <div class="density-picker" id="loveyou-picker" role="radiogroup" aria-label="I love you messages">
+            {% for key, p in love_you_placements.items() %}
+            <button type="button"
+                    class="density-tile{% if p.id == love_you_placement %} is-selected{% endif %}"
+                    data-placement="{{ p.id }}"
+                    role="radio"
+                    aria-checked="{{ 'true' if p.id == love_you_placement else 'false' }}"
+                    title="{{ p.hint }}">
+                <span class="density-tile-label">{{ p.label }}</span>
+                <span class="density-tile-hint">{{ p.hint }}</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     {{ inside_zone_editor('top', 'Top message', inside_zones.top, inside_fonts, inside_font_sizes, inside_text_colors) }}
     {{ inside_zone_editor('middle', 'Middle message', inside_zones.middle, inside_fonts, inside_font_sizes, inside_text_colors, inside_presets) }}
     {{ inside_zone_editor('bottom', 'Bottom message', inside_zones.bottom, inside_fonts, inside_font_sizes, inside_text_colors) }}
 
     <div class="personalise-save-row">
-        <button class="btn btn-primary btn-sm" id="btn-save" type="button">Save messages</button>
+        <button class="btn btn-primary btn-sm" id="btn-save" type="button">Save changes</button>
         <p class="save-status" id="save-status"></p>
     </div>
 </div>

@@ -16,6 +16,11 @@ extracted_messages.json
 WhatsApp Chat with Kim Butler.txt
 bin/
 whatsapp background.jpg
+static/img/whatsapp-wallpaper-comparison.png
+static/img/whatsapp-wallpaper-preview.png
+
+# Stray downloaded installers / binaries (never ship these)
+*.exe
 
 # OS / editor
 .DS_Store

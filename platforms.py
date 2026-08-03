@@ -82,6 +82,49 @@ OCCASIONS = {
 
 DEFAULT_OCCASION = "birthday"
 
+BUBBLE_DENSITIES = {
+    "more": {
+        "id": "more",
+        "label": "More messages",
+        "hint": "Fit as many as possible",
+    },
+    "balanced": {
+        "id": "balanced",
+        "label": "Balanced",
+        "hint": "Readable size, still full",
+    },
+    "larger": {
+        "id": "larger",
+        "label": "Larger text",
+        "hint": "Bigger bubbles, fewer lines",
+    },
+}
+
+DEFAULT_BUBBLE_DENSITY = "balanced"
+
+# How "I love you"-style messages (the each_other category) are placed on the card.
+# The front page is meant to showcase the variety of things they love, so by default
+# the "I love you" lines get their own dedicated page.
+LOVE_YOU_PLACEMENTS = {
+    "second_page": {
+        "id": "second_page",
+        "label": "Own page",
+        "hint": "“I love you” gets its own page",
+    },
+    "mixed": {
+        "id": "mixed",
+        "label": "Mix in",
+        "hint": "Blend them into the main collage",
+    },
+    "hidden": {
+        "id": "hidden",
+        "label": "Leave out",
+        "hint": "Only the things they love",
+    },
+}
+
+DEFAULT_LOVE_YOU_PLACEMENT = "second_page"
+
 INSIDE_FONTS = {
     "classic": {"id": "classic", "label": "Classic Serif", "family": "Georgia, 'Times New Roman', serif"},
     "modern": {"id": "modern", "label": "Modern Sans", "family": "Inter, -apple-system, sans-serif"},

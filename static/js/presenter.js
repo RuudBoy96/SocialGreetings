@@ -35,6 +35,8 @@ class CardViewer {
 
         this.bindControls();
         this.setupInsideEditor();
+        this.setupDensityPicker();
+        this.setupLoveYouPicker();
         this.refreshSlides();
 
         window.addEventListener('card-render-complete', (e) => {
@@ -48,8 +50,23 @@ class CardViewer {
             this.goTo(this.current, false);
         });
 
-        const page1 = document.getElementById('chat-page-1');
-        if (page1?.querySelector('.message')) {
+        // Safety: never leave the loading overlay up forever
+        setTimeout(() => {
+            if (!this.loaded) {
+                this.refreshSlides();
+                this.buildThumbnails();
+                this.setLoaded(true);
+                this.goTo(this.current, false);
+            }
+        }, 8000);
+
+        // If the render already finished before this viewer was constructed,
+        // catch up immediately (otherwise we wait for card-render-complete).
+        if (window.cardRenderState?.done) {
+            const slide2 = document.getElementById('carousel-slide-2');
+            if (slide2 && window.cardRenderState.showPage2) {
+                slide2.classList.add('is-visible');
+            }
             this.refreshSlides();
             this.buildThumbnails();
             this.setLoaded(true);
@@ -186,6 +203,69 @@ class CardViewer {
         INSIDE_ZONE_IDS.forEach((zoneId) => this.updateZonePreview(zoneId));
     }
 
+    setupDensityPicker() {
+        const picker = document.getElementById('density-picker');
+        if (!picker) return;
+
+        picker.querySelectorAll('.density-tile').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                picker.querySelectorAll('.density-tile').forEach((el) => {
+                    el.classList.remove('is-selected');
+                    el.setAttribute('aria-checked', 'false');
+                });
+                btn.classList.add('is-selected');
+                btn.setAttribute('aria-checked', 'true');
+                const density = btn.dataset.density || 'balanced';
+                // Debounce: clicking through sizes coalesces into one re-render
+                // (the render itself is cancellable, so nothing stacks up).
+                clearTimeout(this._densityTimer);
+                this._densityTimer = setTimeout(() => {
+                    if (typeof window.setBubbleDensity === 'function') {
+                        window.setBubbleDensity(density);
+                    }
+                }, 180);
+            });
+        });
+    }
+
+    getSelectedDensity() {
+        const selected = document.querySelector('#density-picker .density-tile.is-selected');
+        return selected?.dataset.density || (typeof window.getBubbleDensity === 'function'
+            ? window.getBubbleDensity()
+            : 'balanced');
+    }
+
+    setupLoveYouPicker() {
+        const picker = document.getElementById('loveyou-picker');
+        if (!picker) return;
+
+        picker.querySelectorAll('.density-tile').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                picker.querySelectorAll('.density-tile').forEach((el) => {
+                    el.classList.remove('is-selected');
+                    el.setAttribute('aria-checked', 'false');
+                });
+                btn.classList.add('is-selected');
+                btn.setAttribute('aria-checked', 'true');
+                const placement = btn.dataset.placement || 'second_page';
+                // Debounce + cancellable render (same as the density picker).
+                clearTimeout(this._loveYouTimer);
+                this._loveYouTimer = setTimeout(() => {
+                    if (typeof window.setLoveYouPlacement === 'function') {
+                        window.setLoveYouPlacement(placement);
+                    }
+                }, 180);
+            });
+        });
+    }
+
+    getSelectedPlacement() {
+        const selected = document.querySelector('#loveyou-picker .density-tile.is-selected');
+        return selected?.dataset.placement || (typeof window.getLoveYouPlacement === 'function'
+            ? window.getLoveYouPlacement()
+            : 'second_page');
+    }
+
     getSlideLabel(slide) {
         const type = slide?.dataset.slideType || 'front';
         return SLIDE_LABELS[type] || 'Page';
@@ -264,14 +344,9 @@ class CardViewer {
         if (!slide || typeof window.refitChatPage !== 'function') return;
         const chatBody = slide.querySelector('.collage-body');
         if (chatBody) {
-            const msgCount = chatBody.querySelectorAll('.message').length;
-            const opts = slide.dataset.slideType === 'front2'
-                ? { startFontSize: 11 * 0.75, isPage2: true }
-                : {};
-            if (slide.dataset.slideType === 'front2' && msgCount > 60) {
-                opts.startFontSize = 11 * 0.68;
-            }
-            window.refitChatPage(chatBody, opts);
+            window.refitChatPage(chatBody, {
+                isPage2: slide.dataset.slideType === 'front2',
+            });
         }
     }
 
@@ -299,7 +374,11 @@ class CardViewer {
     }
 
     async saveEdits() {
-        const payload = { inside_zones: this.collectInsideZones() };
+        const payload = {
+            inside_zones: this.collectInsideZones(),
+            bubble_density: this.getSelectedDensity(),
+            love_you_placement: this.getSelectedPlacement(),
+        };
 
         try {
             const res = await fetch(`/api/card/${this.cardId}/update`, {
