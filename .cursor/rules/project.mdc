@@ -1,0 +1,10 @@
+---
+description: Core architecture, privacy, and design rules for Social Greetings
+globs: "**/*"
+alwaysApply: true
+---
+- Always use TypeScript strict mode and Next.js App Router conventions.
+- Privacy rule: Raw WhatsApp, Messenger, Telegram, Instagram, or iMessage chat files must ONLY be parsed client-side inside a Web Worker. Never send raw chat text to any API route, server, or database.
+- Keep all pricing and upsell items inside `/lib/pricing.ts` and gate physical upgrades by provider capabilities in `/lib/fulfillment/provider.ts`.
+- Use Tailwind CSS, shadcn/ui, Lucide icons, and `framer-motion`. Design must feel warm, editorial, and modern (`#FAF9F6` background, `#0F5C4D` primary accent).
+- Run `npm run build` or `npx tsc --noEmit` after major changes to verify there are zero type or lint errors.
