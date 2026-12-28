@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-blush: var(--blush);
+  --color-terracotta: var(--terracotta);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --shadow-soft: 0 1px 2px rgb(31 42 38 / 4%), 0 12px 32px -12px rgb(31 42 38 / 12%);
+}
+
+:root {
+  color-scheme: light;
+
+  --background: #faf9f6;
+  --foreground: #1f2a26;
+  --card: #ffffff;
+  --card-foreground: #1f2a26;
+  --popover: #ffffff;
+  --popover-foreground: #1f2a26;
+  --primary: #0f5c4d;
+  --primary-foreground: #faf9f6;
+  --secondary: #f4e1dc;
+  --secondary-foreground: #5e2f25;
+  --muted: #f1efe9;
+  --muted-foreground: #5c6460;
+  --accent: #f1efe9;
+  --accent-foreground: #1f2a26;
+  --destructive: #b3261e;
+  --border: #e5e7eb;
+  /* Darker than --border so form fields keep a 3:1 outline against white. */
+  --input: #8a928e;
+  --ring: #0f5c4d;
+  --blush: #f4e1dc;
+  /* Decorative only: too light for text on the canvas. */
+  --terracotta: #e89d8c;
+  --chart-1: #0f5c4d;
+  --chart-2: #e89d8c;
+  --chart-3: #5f9486;
+  --chart-4: #b9604d;
+  --chart-5: #c9d8d2;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth font-sans;
+    /* Plus Jakarta Sans has a very narrow space, so words run together at small sizes. */
+    word-spacing: 0.08em;
+  }
+  .font-serif {
+    word-spacing: normal;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

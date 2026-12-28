@@ -2,49 +2,39 @@
 
 ## Cursor Cloud specific instructions
 
-SocialGreetings is a single-service Flask web app (Python). It turns chat-export
-`.txt` files (WhatsApp/iMessage/Messenger) into printable birthday/anniversary
-greeting cards (love / stats / wordmap). There is no database — cards are stored
-encrypted on disk under `generated/` and uploads land briefly in `uploads/` (both
-git-ignored, auto-created at startup).
+Social Greetings is a Next.js App Router site in strict TypeScript. It sells printed greeting cards made
+from chat exports. It replaced a Flask app, which is still in the git history.
 
-### Environment
+### Commands
 
-- Dependencies install into a virtualenv at `.venv/` (the startup script creates it,
-  installs `requirements.txt`, and runs `playwright install chromium`). Always run
-  Python via `.venv/bin/python`.
-- Dependencies: Flask, `cryptography` (encrypts stored cards at rest), and
-  `playwright` (headless Chromium for server-side PDF rendering).
+- Install: `npm install` (Node.js 22 or newer)
+- Develop: `npm run dev`, then open `http://localhost:3000`
+- Check: `npm run lint`, `npm run typecheck` and `npm run build`
+- Run the production build: copy `public` to `.next/standalone/public` and `.next/static` to
+  `.next/standalone/.next/static`, then run `node .next/standalone/server.js`
 
-### Running the app (dev mode)
+### Non-obvious rules
 
-- Start: `.venv/bin/python app.py` — serves `http://localhost:5000` with `debug=True`
-  and `threaded=True`. The port `5000` is hardcoded in `app.py`.
-- `threaded=True` is required: the `/card/<id>/pdf` route launches headless Chromium
-  which loads the card page back from this same server, so the server must handle
-  concurrent requests or the PDF request deadlocks.
-- There is no build step. `start.bat` / `build_card.bat` are Windows-only launchers.
+- Raw chat text must never reach an API route, server or database. Parsing happens in a Web Worker.
+- Leave `cacheComponents` off. The planned content security policy uses a fresh nonce for each request,
+  which does not work with partial prerendering.
+- Brand colours are CSS variables in `app/globals.css`. `--terracotta` is decorative and too light for text.
+- The build downloads Google Fonts, so it needs network access.
 
-### Data handling / privacy (non-obvious)
+<!-- BEGIN:nextjs-agent-rules -->
 
-- Card data is encrypted at rest with a key derived from the `CARD_DATA_KEY` env var
-  (any string). It falls back to the app secret for local dev, so set `CARD_DATA_KEY`
-  (and `SECRET_KEY`) in production. If you change the key, existing `generated/*` files
-  become undecryptable and are treated as not-found.
-- Cards auto-delete after 30 minutes of inactivity (tracked via file mtime; bumped on
-  view/edit/print and by a `POST /card/<id>/ping` heartbeat from open card pages).
-  `purge_expired_cards()` runs on startup and before every request.
+## This is NOT the Next.js you know
 
-### Print PDF
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-- `GET /card/<id>/pdf` renders the card page in headless Chromium and returns a
-  print-ready PDF (5x7in portrait / 7x5in landscape, one card page per sheet). The
-  route injects print CSS that flattens 3D transforms/perspective on card ancestors —
-  those create containing blocks that otherwise break CSS pagination into extra pages.
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
-### Testing
+<!-- END:nextjs-agent-rules -->
 
-- No automated test suite or linter exists. Smoke-test by starting the app and
-  POSTing a chat export to `/create/love` (or `/create/stats`, `/create/wordmap`),
-  e.g. a WhatsApp-format file with lines like `15/01/2024, 09:30 - Alice: I love you`.
-  A successful create returns a 302 redirect to the card page.
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

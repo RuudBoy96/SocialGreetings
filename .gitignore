@@ -1,24 +1,36 @@
-# Python
+# Dependencies
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+/coverage
+/test-results/
+/playwright-report/
+
+# Environment files
+.env*
+!.env.example
+
+# Private chat exports and local app data
+/uploads/
+/generated/
+WhatsApp Chat*
+_chat.txt
+
+# Leftovers from the old Python app
 __pycache__/
-*.pyc
-*.pyo
-.env
-venv/
 .venv/
 
-# App data — chat uploads and generated cards (private/large)
-uploads/
-generated/
-
-# Local test artifacts
-test_out.txt
-extracted_messages.json
-WhatsApp Chat with Kim Butler.txt
-bin/
-whatsapp background.jpg
-
-# OS / editor
+# Logs, OS and editor files
+npm-debug.log*
+.vercel
 .DS_Store
 Thumbs.db
 .vscode/
+*.pem
 *.swp
