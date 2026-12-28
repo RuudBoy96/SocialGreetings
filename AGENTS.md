@@ -9,13 +9,18 @@ from chat exports. It replaced a Flask app, which is still in the git history.
 
 - Install: `npm install` (Node.js 22 or newer)
 - Develop: `npm run dev`, then open `http://localhost:3000`
-- Check: `npm run lint`, `npm run typecheck` and `npm run build`
+- Check: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`
 - Run the production build: copy `public` to `.next/standalone/public` and `.next/static` to
   `.next/standalone/.next/static`, then run `node .next/standalone/server.js`
 
 ### Non-obvious rules
 
-- Raw chat text must never reach an API route, server or database. Parsing happens in a Web Worker.
+- Raw chat text must never reach an API route, server or database. Parsing happens in a Web Worker,
+  and messages must not be sent from the worker to the page.
+- Never show or log a caught error from parsing. Browser errors can quote the chat, so use `ChatError`.
+- Message timestamps are local clock times stored as if they were UTC. Read them with `getUTC*()`.
+- Chat text is untrusted. Keep regular expressions free of unbounded backtracking, and add new repeated
+  patterns to the "very long messages" tests in `lib/chat/session.test.ts`.
 - Leave `cacheComponents` off. The planned content security policy uses a fresh nonce for each request,
   which does not work with partial prerendering.
 - Brand colours are CSS variables in `app/globals.css`. `--terracotta` is decorative and too light for text.

@@ -4,8 +4,8 @@ An online shop for printed greeting cards made from real chat histories. Chats a
 customer's browser and are never uploaded.
 
 The app is being rebuilt from Flask to Next.js in milestones. So far it has the design system, brand
-and page shell. The card studio, checkout and printing are not built yet. The old Flask app is in the
-git history before this change.
+and page shell, plus the code that reads chats and works out the card stats. No page uses that code yet.
+The card studio, checkout and printing are not built. The old Flask app is in the git history.
 
 ## Run it locally
 
@@ -23,6 +23,7 @@ Open http://localhost:3000.
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
@@ -30,8 +31,35 @@ npm run build
 
 - `app/`: pages, layout, icons and `globals.css`, which holds the brand colours and fonts
 - `components/`: shared components, with shadcn/ui parts in `components/ui/`
-- `lib/`: shared code
+- `lib/parser/`: reads chat exports, with one file for each messaging app in `platforms/`
+- `lib/stats/`: works out the card stats
+- `lib/samples/`: made-up chats for "Try with a sample chat"
+- `lib/chat/`: connects the page to the worker
+- `workers/chat.worker.ts`: runs all of the above away from the page
 - `public/themes/`: artwork for the messenger card themes
+
+## How chats are read
+
+`createChatClient()` in `lib/chat/client.ts` starts a Web Worker in the customer's browser. The worker
+opens the file, keeps the messages to itself and gives the page only a summary and the stats. Calling
+`dispose()` stops the worker and clears everything it read.
+
+| App | File to upload |
+| --- | --- |
+| WhatsApp | `.txt` or `.zip` |
+| Messenger | `.json` or `.zip`, including the separate encrypted chat download |
+| Instagram | `.json` or `.zip` |
+| Telegram | `result.json` |
+| iMessage | `.txt` from a desktop export tool such as imessage-exporter |
+
+Limits are 50MB of text, 20 files at a time and 500MB for a zip. Photos in a zip are skipped. Zips that
+contain other zips, programs or symbolic links are refused.
+
+### Add another messaging app
+
+1. Add its name to `PLATFORMS` in `lib/parser/types.ts`.
+2. Write a `ChatParser` in `lib/parser/platforms/`. Clean names and text with `cleanSender()` and `cleanText()`.
+3. Add it to `PARSERS` in `lib/parser/index.ts`, and add tests to `lib/parser/parser.test.ts`.
 
 ## Deploy
 
