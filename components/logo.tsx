@@ -1,13 +1,16 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "@/lib/utils";
 
 /** A speech bubble creased down the middle like a folded card. */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg
       viewBox="0 0 32 32"
       aria-hidden="true"
       focusable="false"
       className={cn("size-8 shrink-0", className)}
+      style={style}
     >
       <rect width="32" height="32" rx="9" fill="#0f5c4d" />
       <path d="M16 8H10a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3v4l5-4h1Z" fill="#e89d8c" />

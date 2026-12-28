@@ -7,6 +7,9 @@
 next-env.d.ts
 *.tsbuildinfo
 
+# Made by scripts/build-emoji.mjs
+/public/emoji/
+
 # Tests
 /coverage
 /test-results/

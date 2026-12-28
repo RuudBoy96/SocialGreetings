@@ -45,7 +45,7 @@ function makeLines(first: string, second: string): Line[] {
       const [opening = "", reply = ""] = pick(topics);
       const minute = Math.floor(random() * 40);
       const at = (extra: number) => new Date(2024, 0, 15 + day, hour, minute + extra);
-      const swap = random() < 0.5;
+      const swap = random() < 0.3;
       lines.push(
         { time: at(0), sender: swap ? second : first, text: opening },
         { time: at(swap ? 2 : 5), sender: swap ? first : second, text: reply },
