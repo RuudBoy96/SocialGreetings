@@ -24,6 +24,12 @@ from chat exports. It replaced a Flask app, which is still in the git history.
 - Leave `cacheComponents` off. The planned content security policy uses a fresh nonce for each request,
   which does not work with partial prerendering.
 - Brand colours are CSS variables in `app/globals.css`. `--terracotta` is decorative and too light for text.
+- Card panels in `components/card/` must carry all their styles inline, because the print export draws
+  them inside an SVG where the site's stylesheets do not apply. Only fonts and a small reset are added.
+- Lay panels out at `PANEL_WIDTH` and never in viewport units, or print will not match the preview.
+- Put any text a person typed on a card through `EmojiText`. Device emoji differ and do not print reliably.
+- `public/emoji/` is generated. Its group count must match in `scripts/build-emoji.mjs` and `lib/emoji.ts`.
+- Playwright's WebKit on Linux has no real 3D, so check `Card3DPreview` in Safari before relying on it.
 - The build downloads Google Fonts, so it needs network access.
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -4,8 +4,9 @@ An online shop for printed greeting cards made from real chat histories. Chats a
 customer's browser and are never uploaded.
 
 The app is being rebuilt from Flask to Next.js in milestones. So far it has the design system, brand
-and page shell, plus the code that reads chats and works out the card stats. No page uses that code yet.
-The card studio, checkout and printing are not built. The old Flask app is in the git history.
+and page shell, the code that reads chats and works out the card stats, the card designs with a 3D
+preview, and the 300 DPI print export. The home page shows an example card. No page uses the chat reader
+or the print export yet. The card studio, checkout and printing are not built. The old Flask app is in the git history.
 
 ## Run it locally
 
@@ -31,12 +32,18 @@ npm run build
 
 - `app/`: pages, layout, icons and `globals.css`, which holds the brand colours and fonts
 - `components/`: shared components, with shadcn/ui parts in `components/ui/`
+- `components/Card3DPreview.tsx`: the folded card that tilts and opens
+- `components/card/`: the four card panels, used for both the preview and the print file
+- `lib/themes/`: colours and bubble shapes for each messaging app
+- `lib/card/`: turns stats into bubbles, fits the message and lays out the word heart
+- `lib/print/`: print sizes and the export to JPEG, PNG and PDF
+- `lib/emoji.ts`: finds emoji in text and loads their drawings
 - `lib/parser/`: reads chat exports, with one file for each messaging app in `platforms/`
 - `lib/stats/`: works out the card stats
 - `lib/samples/`: made-up chats for "Try with a sample chat"
 - `lib/chat/`: connects the page to the worker
 - `workers/chat.worker.ts`: runs all of the above away from the page
-- `public/themes/`: artwork for the messenger card themes
+- `scripts/build-emoji.mjs`: writes `public/emoji/`, and runs before `dev` and `build`
 
 ## How chats are read
 
@@ -60,6 +67,33 @@ contain other zips, programs or symbolic links are refused.
 1. Add its name to `PLATFORMS` in `lib/parser/types.ts`.
 2. Write a `ChatParser` in `lib/parser/platforms/`. Clean names and text with `cleanSender()` and `cleanText()`.
 3. Add it to `PARSERS` in `lib/parser/index.ts`, and add tests to `lib/parser/parser.test.ts`.
+
+## Card themes
+
+`lib/themes/` has WhatsApp, Messenger, Instagram light and dark, Telegram and iMessage. The wallpaper
+drawings are our own, not the apps'. To add a theme:
+
+1. Add its id to `ThemeId` in `lib/themes/types.ts`.
+2. Copy an existing theme file, such as `lib/themes/telegram.ts`, and change it.
+3. Add it to `THEMES` in `lib/themes/index.ts`. It then appears in every theme picker.
+
+## Print files
+
+`exportCard()` in `lib/print/export-card.tsx` draws the card on the customer's device at 300 DPI.
+
+| Format | Output |
+| --- | --- |
+| `PRODIGI_7X5` | One 6118 x 2161px image: back, front, inside left, inside right |
+| `A5_FOLDED` | Two 3566 x 2550px sheets, outside and inside, with 3mm bleed |
+| `asPages(format)` | Four pages with no bleed, for a PDF keepsake |
+
+Sizes, bleed, cut lines and safe margins are all in `lib/print/formats.ts`. Prodigi's fold and cut
+lines come from its 7x5in template, so order one printed proof before launch.
+
+## Credits
+
+Emoji drawings are from [Twemoji](https://github.com/jdecked/twemoji), licensed under
+[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Deploy
 
