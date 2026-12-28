@@ -1,6 +1,8 @@
 import { ChartColumn, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 
+import { CardShowcase } from "@/components/card-showcase";
 import { buttonVariants } from "@/components/ui/button";
+import { sampleCard } from "@/lib/samples/card";
 
 const steps = [
   {
@@ -20,30 +22,34 @@ const steps = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const card = await sampleCard();
   return (
     <>
-      <section className="mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-8 sm:pt-24 sm:pb-28">
-        <p className="inline-flex items-center gap-2 rounded-full bg-blush px-4 py-2 text-sm font-semibold text-secondary-foreground">
-          <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-          Your chat file never leaves your device
-        </p>
-        <h1 className="mt-7 max-w-4xl font-serif text-5xl leading-[1.04] font-medium tracking-tight text-primary sm:text-7xl">
-          Your chats, made into a card{" "}
-          <span className="underline decoration-terracotta decoration-4 underline-offset-8">
-            worth keeping
-          </span>
-        </h1>
-        <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
-          All the love yous, pet names and kisses you have sent each other,
-          turned into a printed greeting card and posted to their door.
-        </p>
-        <a
-          href="#how-it-works"
-          className={buttonVariants({ size: "lg", className: "mt-9" })}
-        >
-          See how it works
-        </a>
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 sm:pt-20 lg:grid-cols-[1fr_1.1fr] lg:gap-8">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full bg-blush px-4 py-2 text-sm font-semibold text-secondary-foreground">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+            Your chat file never leaves your device
+          </p>
+          <h1 className="mt-7 max-w-4xl font-serif text-5xl leading-[1.04] font-medium tracking-tight text-primary sm:text-6xl xl:text-7xl">
+            Your chats, made into a card{" "}
+            <span className="underline decoration-terracotta decoration-4 underline-offset-8">
+              worth keeping
+            </span>
+          </h1>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            All the love yous, pet names and kisses you have sent each other,
+            turned into a printed greeting card and posted to their door.
+          </p>
+          <a
+            href="#how-it-works"
+            className={buttonVariants({ size: "lg", className: "mt-9" })}
+          >
+            See how it works
+          </a>
+        </div>
+        <CardShowcase {...card} />
       </section>
 
       <section
