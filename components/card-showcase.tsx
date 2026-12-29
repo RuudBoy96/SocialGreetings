@@ -2,35 +2,23 @@
 
 import { useState } from "react";
 
-import type { CardDesign } from "@/lib/card/types";
+import { type CardDesign, type CardFront, DEFAULT_PILLS } from "@/lib/card/types";
 import type { ChatStats } from "@/lib/stats/types";
-import { THEMES } from "@/lib/themes";
-import { cn } from "@/lib/utils";
 
 import { Card3DPreview } from "./Card3DPreview";
+import { Choices } from "./choices";
+import { FRONT_CHOICES, THEME_CHOICES } from "./studio/options";
 
-/** The example card on the home page, with a choice of messaging app. */
+/** The example card on the home page, with a choice of front and style. */
 export function CardShowcase({ design, stats }: { design: CardDesign; stats: ChatStats }) {
   const [theme, setTheme] = useState(design.theme);
+  const [front, setFront] = useState<CardFront>(design.front);
   return (
     <div className="min-w-0">
-      <Card3DPreview design={{ ...design, theme }} stats={stats} autoPlay />
-      <div role="group" aria-label="Card style" className="mt-6 flex flex-wrap justify-center gap-2">
-        {THEMES.map(({ id, name, sent }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === theme}
-            onClick={() => setTheme(id)}
-            className={cn(
-              "inline-flex h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-              id === theme && "border-primary text-primary ring-1 ring-primary",
-            )}
-          >
-            <span aria-hidden="true" className="size-3.5 rounded-full border border-black/10" style={{ background: sent.background }} />
-            {name}
-          </button>
-        ))}
+      <Card3DPreview design={{ ...design, theme, front, pill: DEFAULT_PILLS[front] }} stats={stats} autoPlay />
+      <div className="mt-6 grid gap-3">
+        <Choices legend="Card front" hideLegend options={FRONT_CHOICES} value={front} onChange={setFront} className="justify-center" />
+        <Choices legend="Card style" hideLegend options={THEME_CHOICES} value={theme} onChange={setTheme} className="justify-center" />
       </div>
     </div>
   );
