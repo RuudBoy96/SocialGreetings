@@ -46,7 +46,7 @@ describe("ChatSession", () => {
 });
 
 describe("very long messages", () => {
-  const hostile = [" ", "\n", " \n", "<attached: ", "x", "xo", "love ", "love you ", "babe", "i really ", "(file attached", "https://", "l", "'", "❤️ ", "omitted "];
+  const hostile = [" ", "\n", " \n", "<attached: ", "x", "xo", "love ", "love you ", "babe", "i really ", "i love ", "i love the ", "i love a x ", "we   love ❤️", "(file attached", "https://", "l", "'", "❤️ ", "omitted "];
   it.each(hostile)("stays quick when %j is repeated", async (part) => {
     const session = new ChatSession();
     const text = `15/01/2024, 09:30 - Ann: a${part.repeat(300_000)}!`;

@@ -30,6 +30,20 @@ const EVENING = [
   ["Pizza and garden plans tonight?", "Pizza yes. Garden plans also yes x"],
 ];
 
+/** Sent once each through the year, taking turns, for the "things we love" card. */
+const LOVES = [
+  "i love cats 🐈", "I love rainy Sundays with nowhere to be", "i love the moon tonight", "i love crispy roast potatoes xx",
+  "I love our little kitchen ❤️", "we love a charity shop", "i love that wonky blue mug", "I love your terrible singing",
+  "i love garlic bread x", "I love the smell of old books", "i love fresh sheets", "I love watching old films",
+  "i love our Sunday walks ❤️", "I love a proper cup of tea", "we love a window seat", "i love long train journeys",
+  "I love silly hats", "i love the first snow", "i love Christmas markets", "I love lighting the big candle",
+  "i really love pickled onions 😂", "I love sea swimming", "i love late night toast", "I love your cold little nose",
+  "i love foggy mornings", "I love a jigsaw", "i love your lasagne", "we love naming other people's dogs",
+  "i love the sound of rain", "I love fluffy socks", "i love jazz in the bath", "I love cats",
+  "i love making pancakes together", "I love tiny spoons", "i love autumn leaves 🍂", "I love your mum's trifle",
+  "i love lazy breakfasts", "I love stargazing", "i love daft quizzes", "I love the seaside in winter",
+];
+
 /** A made-up couple with 14 months of messages. The same every time. */
 function makeLines(first: string, second: string): Line[] {
   let seed = 7;
@@ -52,7 +66,10 @@ function makeLines(first: string, second: string): Line[] {
       );
     }
   }
-  return lines;
+  LOVES.forEach((text, i) => {
+    lines.push({ time: new Date(2024, 0, 20 + i * 10, 18, 5), sender: i % 2 ? second : first, text });
+  });
+  return lines.sort((a, b) => a.time.getTime() - b.time.getTime());
 }
 
 const two = (value: number) => String(value).padStart(2, "0");

@@ -40,6 +40,16 @@ export interface PetNameStat {
   counts: number[];
 }
 
+/** Something a person said they love, in their own words. */
+export interface LoveThing {
+  id: string;
+  /** The whole phrase, such as "i love rainy Sundays". */
+  text: string;
+  /** Position in `people`. */
+  person: number;
+  count: number;
+}
+
 export interface ChatStats {
   people: string[];
   messages: { total: number; perPerson: PerPerson };
@@ -49,6 +59,8 @@ export interface ChatStats {
   iLoveYou: { total: number; perPerson: PerPerson };
   kisses: { total: number; perPerson: PerPerson; averagePerMessage: PerPerson };
   petNames: { unit: "month" | "quarter" | "year"; periods: string[]; names: PetNameStat[] };
+  /** Best first, taking turns between the people. More than a card needs, so some are spare. */
+  loveThings: LoveThing[];
   /** These are null when the chat has too little to go on. */
   goldenHour: { hour: number; messages: number; share: number } | null;
   loveStreak: { days: number; from: string; to: string } | null;

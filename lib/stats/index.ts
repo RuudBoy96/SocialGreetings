@@ -1,5 +1,6 @@
 import type { Message } from "@/lib/parser/types";
 
+import { findLoveThings } from "./loveThings";
 import {
   anyWordPattern,
   countILoveYou,
@@ -230,6 +231,7 @@ export function analyse(allMessages: Message[], options: AnalysisOptions): ChatS
       averagePerMessage: kisses.map((total, i) => (sent[i] ? total / sent[i] : 0)),
     },
     petNames: petNames(messages, options, first, last),
+    loveThings: findLoveThings(messages),
     goldenHour: goldenHour(messages),
     loveStreak: loveStreak(loveDays),
     wordCloud: wordCloud(messages),
