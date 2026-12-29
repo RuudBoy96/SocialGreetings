@@ -9,11 +9,29 @@ export interface CardMessage {
   signOff: string;
 }
 
+/** What the front of the card shows. */
+export type CardFront = "stats" | "love-collage";
+
+export interface CollageBubble {
+  id: string;
+  text: string;
+  /** Position in `ChatStats.people`. */
+  person: number;
+}
+
+export type CollageDensity = "minimal" | "balanced" | "full";
+
 /** Everything the customer chooses. The numbers come separately, from the chat. */
 export interface CardDesign {
   theme: ThemeId;
+  front: CardFront;
+  collage: { density: CollageDensity; bubbles: CollageBubble[] };
+  /** A paid extra: puts the four included stats inside when the front is the collage. */
+  insideStatsPage: boolean;
   recipient: string;
-  /** A data URL, so the photo stays on the device until the card is made. */
+  /** Which person in the chat gets the card. Their bubbles are on the left. */
+  recipientPerson: number;
+  /** A cropped data URL, kept in memory. It leaves the device only as part of the finished card. */
   photo?: string;
   /** The label at the top of the chat, such as "Your Birthday Stats". */
   pill: string;
@@ -21,7 +39,12 @@ export interface CardDesign {
   message: CardMessage;
 }
 
-export const CARD_LIMITS = { recipient: 40, pill: 40, greeting: 60, body: 500, signOff: 60 };
+export const DEFAULT_PILLS: Record<CardFront, string> = {
+  stats: "Your Birthday Stats",
+  "love-collage": "Things We Love",
+};
+
+export const CARD_LIMITS = { recipient: 40, pill: 40, greeting: 60, body: 500, signOff: 60, bubble: 60 };
 
 /**
  * Panels are laid out at this width in CSS pixels and then scaled, so the preview and

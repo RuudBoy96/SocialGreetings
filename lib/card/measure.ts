@@ -11,20 +11,34 @@ function characterWidth(char: string): number {
   return /\p{M}|\u200d|\ufe0f/u.test(char) ? 0 : 1.3;
 }
 
-export function textWidth(text: string, size: number): number {
-  let width = 0;
-  for (const char of text) width += characterWidth(char);
-  return width * size;
+/** Closer widths for the chat font alone (Inter, medium weight), measured in browsers and rounded up. */
+function chatCharacterWidth(char: string): number {
+  if (/[ijlI ]/.test(char)) return 0.28;
+  if (/[ftr.,:;'’!|()]/.test(char)) return 0.4;
+  if (/[acekosvxyz]/.test(char)) return 0.6;
+  if (/[a-z]/.test(char) && !/[mw]/.test(char)) return 0.63;
+  return char === "m" ? 0.9 : char === "w" ? 0.85 : characterWidth(char);
 }
 
-export function countLines(text: string, size: number, maxWidth: number): number {
+type Measure = (text: string, size: number) => number;
+
+const measureWith = (widthOf: (char: string) => number): Measure => (text, size) => {
+  let width = 0;
+  for (const char of text) width += widthOf(char);
+  return width * size;
+};
+
+export const textWidth = measureWith(characterWidth);
+export const chatTextWidth = measureWith(chatCharacterWidth);
+
+export function countLines(text: string, size: number, maxWidth: number, measure = textWidth): number {
   let lines = 0;
   for (const paragraph of text.split("\n")) {
     let used = 0;
     lines++;
     for (const word of paragraph.split(" ")) {
-      const width = textWidth(word, size);
-      const space = used > 0 ? textWidth(" ", size) : 0;
+      const width = measure(word, size);
+      const space = used > 0 ? measure(" ", size) : 0;
       if (used > 0 && used + space + width > maxWidth) {
         lines++;
         used = 0;

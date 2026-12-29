@@ -6,11 +6,13 @@ import { fitMessage, MESSAGE_AREA, MESSAGE_GAP, MESSAGE_LINE_HEIGHT } from "@/li
 import { type CardDesign, PANEL_WIDTH } from "@/lib/card/types";
 import type { PanelSide } from "@/lib/print/formats";
 import type { ChatStats } from "@/lib/stats/types";
+import { activeExtras, hasInsideStatsPage } from "@/lib/pricing";
 import { type CardTheme, getTheme } from "@/lib/themes";
 
 import { Avatar, ChatBubbles, ChatHeader } from "./chat-screen";
 import { Doodles } from "./doodles";
 import { EmojiText } from "./emoji-text";
+import { LoveCollageFront } from "./LoveCollageFront";
 
 /** Extra space around the panel that the printer cuts off, in panel units. */
 export interface Bleed {
@@ -48,6 +50,29 @@ function chatArea(bleed: Bleed) {
   } as const;
 }
 
+function Pill({ theme, children }: { theme: CardTheme; children: string }) {
+  if (!children) return null;
+  return (
+    <div
+      style={{
+        alignSelf: "center",
+        maxWidth: "90%",
+        padding: "4px 12px",
+        borderRadius: 9,
+        background: theme.pill.background,
+        color: theme.pill.text,
+        fontSize: 12.5,
+        fontWeight: 600,
+        lineHeight: 1.35,
+        textAlign: "center",
+        overflowWrap: "anywhere",
+      }}
+    >
+      <EmojiText>{children}</EmojiText>
+    </div>
+  );
+}
+
 function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
   const theme = getTheme(design.theme);
   const avatar = (size: number) => (
@@ -58,26 +83,17 @@ function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
       <Wallpaper theme={theme} />
       <ChatHeader theme={theme} name={design.recipient} photo={design.photo} bleed={bleed} />
       <div style={chatArea(bleed)}>
-        {design.pill && (
-          <div
-            style={{
-              alignSelf: "center",
-              maxWidth: "90%",
-              padding: "4px 12px",
-              borderRadius: 9,
-              background: theme.pill.background,
-              color: theme.pill.text,
-              fontSize: 12.5,
-              fontWeight: 600,
-              lineHeight: 1.35,
-              textAlign: "center",
-              overflowWrap: "anywhere",
-            }}
-          >
-            <EmojiText>{design.pill}</EmojiText>
-          </div>
+        <Pill theme={theme}>{design.pill}</Pill>
+        {design.front === "love-collage" ? (
+          <LoveCollageFront
+            theme={theme}
+            {...design.collage}
+            recipientPerson={design.recipientPerson}
+            animate={animate}
+          />
+        ) : (
+          <ChatBubbles theme={theme} bubbles={includedBubbles(stats)} avatar={avatar(15)} animate={animate} />
         )}
-        <ChatBubbles theme={theme} bubbles={includedBubbles(stats)} avatar={avatar(15)} animate={animate} />
       </div>
     </>
   );
@@ -85,12 +101,16 @@ function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
 
 function InsideLeftPanel({ design, stats, bleed }: PanelContentProps) {
   const theme = getTheme(design.theme);
-  const bubbles = design.extras.map((extra) => extraBubble(stats, extra)).filter((bubble) => bubble !== null);
+  const isStatsPage = hasInsideStatsPage(design);
+  const bubbles = isStatsPage
+    ? includedBubbles(stats)
+    : activeExtras(design).map((extra) => extraBubble(stats, extra)).filter((bubble) => bubble !== null);
   if (bubbles.length === 0) return null;
   return (
     <>
       <Wallpaper theme={theme} />
       <div style={{ ...chatArea(bleed), paddingTop: 16 + bleed.top }}>
+        {isStatsPage && <Pill theme={theme}>Our Love Stats</Pill>}
         <ChatBubbles
           theme={theme}
           bubbles={bubbles}

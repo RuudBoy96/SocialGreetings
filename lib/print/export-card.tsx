@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { type Bleed, CardPanel } from "@/components/card/card-panel";
+import { fitCollage } from "@/lib/card/collage";
 import { fitMessage } from "@/lib/card/message";
 import { type CardDesign, PANEL_WIDTH } from "@/lib/card/types";
 import { loadEmoji } from "@/lib/emoji";
@@ -128,7 +129,11 @@ export async function exportCard({
   type: ExportType;
 }): Promise<Blob[]> {
   if (!fitMessage(design.message).fits) throw new Error("The message is too long to print.");
-  await loadEmoji(JSON.stringify([design.recipient, design.pill, design.message, stats.people, stats.petNames.names]));
+  const { bubbles, density } = design.collage;
+  if (design.front === "love-collage" && fitCollage(bubbles, density).state === "too-full") {
+    throw new Error("There are too many bubbles to print.");
+  }
+  await loadEmoji(JSON.stringify([design.recipient, design.pill, design.message, bubbles, stats.people, stats.petNames.names]));
   const files: Uint8Array<ArrayBuffer>[] = [];
   for (const sheet of format.sheets) {
     const canvas = await renderSheet(sheet, design, stats);

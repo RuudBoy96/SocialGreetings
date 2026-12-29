@@ -1,4 +1,5 @@
-import type { CardDesign } from "@/lib/card/types";
+import { fillCollage } from "@/lib/card/collage";
+import { type CardDesign, DEFAULT_PILLS } from "@/lib/card/types";
 import { parseSources } from "@/lib/parser";
 import { analyse } from "@/lib/stats";
 import type { ChatStats } from "@/lib/stats/types";
@@ -15,9 +16,13 @@ export async function sampleCard(): Promise<{ design: CardDesign; stats: ChatSta
   return {
     stats,
     design: {
-      theme: "whatsapp",
+      theme: "classic-green",
+      front: "stats",
+      collage: { density: "balanced", bubbles: fillCollage([], stats.loveThings, "balanced") },
+      insideStatsPage: false,
       recipient: "Josh",
-      pill: "Your Birthday Stats",
+      recipientPerson: 1,
+      pill: DEFAULT_PILLS.stats,
       extras: ["golden-hour", "word-cloud", "fastest-responder"],
       message: {
         greeting: "Happy birthday, Josh",

@@ -8,6 +8,19 @@ import type { CardTheme } from "@/lib/themes";
 import { EmojiText } from "./emoji-text";
 import { StatContent } from "./stat-content";
 
+/** "Josh Lee" becomes "JL". An emoji at the start of a word is used whole. */
+export function initials(name: string): string {
+  const names = name.trim().split(/\s+/);
+  return [names[0], names.length > 1 ? names.at(-1) : ""]
+    .map((word = "") => {
+      const [first] = splitEmoji(word);
+      return first?.emoji ? first.text : (Array.from(first?.text ?? "").find((char) => /[\p{L}\p{N}]/u.test(char)) ?? "");
+    })
+    .join("")
+    .toUpperCase();
+}
+
+/** The recipient's photo, or their initials in the colours of the theme. */
 export function Avatar({
   theme,
   name,
@@ -19,8 +32,6 @@ export function Avatar({
   photo?: string;
   size: number;
 }) {
-  const [first] = splitEmoji(name.trim());
-  const initial = first?.emoji ? first.text : (Array.from(first?.text ?? "")[0]?.toUpperCase() ?? "");
   return (
     <div
       aria-hidden="true"
@@ -34,7 +45,7 @@ export function Avatar({
         placeItems: "center",
         background: theme.header.avatar,
         color: theme.header.avatarText,
-        fontSize: size * 0.44,
+        fontSize: size * 0.4,
         fontWeight: 600,
         lineHeight: 1,
       }}
@@ -43,7 +54,7 @@ export function Avatar({
         // eslint-disable-next-line @next/next/no-img-element -- a local data URL that must also render in the print export
         <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
-        <EmojiText>{initial}</EmojiText>
+        <EmojiText>{initials(name)}</EmojiText>
       )}
     </div>
   );
