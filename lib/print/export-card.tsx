@@ -133,7 +133,17 @@ export async function exportCard({
   if (design.front === "love-collage" && fitCollage(bubbles, density).state === "too-full") {
     throw new Error("There are too many bubbles to print.");
   }
-  await loadEmoji(JSON.stringify([design.recipient, design.pill, design.message, bubbles, stats.people, stats.petNames.names]));
+  await loadEmoji(
+    JSON.stringify([
+      design.recipient,
+      design.pill,
+      design.message,
+      bubbles,
+      stats.people,
+      stats.petNames.names,
+      stats.affectionEmojis,
+    ]),
+  );
   const files: Uint8Array<ArrayBuffer>[] = [];
   for (const sheet of format.sheets) {
     const canvas = await renderSheet(sheet, design, stats);

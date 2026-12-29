@@ -3,20 +3,44 @@ import { describe, expect, it } from "vitest";
 import { sampleCard } from "@/lib/samples/card";
 import type { LoveThing } from "@/lib/stats/types";
 
-import { bubbleTilt, DENSITIES, fillCollage, fitCollage, MIN_COLLAGE_SIZE, shuffle, trimCollage } from "./collage";
+import {
+  bubbleTilt,
+  collageItems,
+  DENSITIES,
+  fillCollage,
+  fitCollage,
+  MIN_COLLAGE_SIZE,
+  showsStamp,
+  shuffle,
+  trimCollage,
+} from "./collage";
 import { PANEL_WIDTH } from "./types";
 
 const { stats } = await sampleCard();
 const things = (count: number, text: (i: number) => string, person = (i: number) => i % 2): LoveThing[] =>
-  Array.from({ length: count }, (_, i) => ({ id: `t${i}`, text: text(i), person: person(i), count: 1 }));
+  Array.from({ length: count }, (_, i) => ({
+    id: `t${i}`,
+    text: text(i),
+    person: person(i),
+    count: 1,
+    date: `2024-${String((i % 12) + 1).padStart(2, "0")}-08`,
+  }));
 const densities = ["minimal", "balanced", "full"] as const;
 
 describe("fillCollage", () => {
   it.each(densities)("fills a %s card from the sample chat, with both people equal", (density) => {
     const bubbles = fillCollage([], stats.loveThings, density);
-    expect(bubbles).toHaveLength(DENSITIES[density].count);
-    expect(bubbles.filter(({ person }) => person === 0)).toHaveLength(DENSITIES[density].count / 2);
+    expect(bubbles.length).toBeGreaterThan(12);
+    expect(bubbles.length).toBeLessThanOrEqual(DENSITIES[density].count);
+    const left = bubbles.filter(({ person }) => person === 0).length;
+    expect(Math.abs(left - (bubbles.length - left))).toBeLessThanOrEqual(2);
     expect(fitCollage(bubbles, density).state).toBe("ok");
+  });
+
+  it("puts more bubbles on a fuller card", () => {
+    const count = (density: (typeof densities)[number]) => fillCollage([], stats.loveThings, density).length;
+    expect(count("minimal")).toBeLessThan(count("balanced"));
+    expect(count("balanced")).toBeLessThan(count("full"));
   });
 
   it("uses fewer bubbles when they are all long, and leaves the rest spare", () => {
@@ -39,7 +63,8 @@ describe("fitCollage", () => {
 
   it("warns as the card fills up", () => {
     expect(fitCollage(wide(2), "balanced").state).toBe("ok");
-    expect(fitCollage(wide(11), "balanced").state).toBe("crowded");
+    const crowded = [4, 5, 6, 7, 8, 9, 10].find((count) => fitCollage(wide(count), "balanced").state === "crowded");
+    expect(crowded).toBeDefined();
     expect(fitCollage(wide(40), "balanced")).toEqual({ size: MIN_COLLAGE_SIZE, state: "too-full" });
   });
 
@@ -52,7 +77,7 @@ describe("trimCollage", () => {
   it("drops suggestions before anything the person wrote", () => {
     const bubbles = things(32, (i) => `i love ${i}`);
     const trimmed = trimCollage(bubbles, "minimal", new Set(["t31"]));
-    expect(trimmed).toHaveLength(18);
+    expect(trimmed.length).toBeLessThanOrEqual(18);
     expect(trimmed.at(-1)?.id).toBe("t31");
   });
 });
@@ -65,10 +90,30 @@ describe("shuffle and tilt", () => {
     expect(new Set(shuffle(items, 1))).toEqual(new Set(items));
   });
 
-  it("tilts by up to 2 degrees, in both directions", () => {
+  it("tilts by up to 1.5 degrees, in both directions", () => {
     const tilts = things(200, () => "i love cats").map((bubble) => bubbleTilt(bubble, 14));
-    expect(Math.max(...tilts)).toBeGreaterThan(1);
-    expect(Math.min(...tilts)).toBeLessThan(-1);
-    expect(tilts.every((tilt) => Math.abs(tilt) <= 2)).toBe(true);
+    expect(Math.max(...tilts)).toBeGreaterThan(0.4);
+    expect(Math.min(...tilts)).toBeLessThan(-0.4);
+    expect(tilts.every((tilt) => Math.abs(tilt) <= 1.5)).toBe(true);
+  });
+});
+
+describe("collageItems", () => {
+  it("groups bubbles by month and adds at most four labels", () => {
+    const bubbles = fillCollage([], stats.loveThings, "balanced");
+    const items = collageItems(bubbles, fitCollage(bubbles, "balanced").size);
+    const labels = items.filter((item) => item.kind === "month");
+    expect(labels.length).toBeGreaterThan(0);
+    expect(labels.length).toBeLessThanOrEqual(4);
+    const months = items.flatMap((item) => (item.kind === "bubble" && item.date ? [item.date.slice(0, 7)] : []));
+    expect(months).toEqual([...months].sort());
+  });
+
+  it("stamps about one bubble in four, and only dated ones", () => {
+    const bubbles = fillCollage([], stats.loveThings, "full");
+    const stamped = bubbles.filter((bubble) => showsStamp(bubble, 12));
+    expect(stamped.length).toBeGreaterThan(bubbles.length / 8);
+    expect(stamped.length).toBeLessThan(bubbles.length / 2);
+    expect(showsStamp({ id: "own-1", text: "i love pancakes", person: 0 }, 12)).toBe(false);
   });
 });

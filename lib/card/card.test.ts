@@ -16,6 +16,8 @@ const emptyStats: ChatStats = {
   iLoveYou: { total: 0, perPerson: [0, 0] },
   kisses: { total: 0, perPerson: [0, 0], averagePerMessage: [0, 0] },
   petNames: { ...stats.petNames, names: [] },
+  firstLove: null,
+  affectionEmojis: [],
   goldenHour: null,
   loveStreak: null,
   wordCloud: null,

@@ -48,6 +48,8 @@ export interface LoveThing {
   /** Position in `people`. */
   person: number;
   count: number;
+  /** The day this phrase was first said, as YYYY-MM-DD. Empty when the chat gave no date. */
+  date: string;
 }
 
 export interface ChatStats {
@@ -61,6 +63,13 @@ export interface ChatStats {
   petNames: { unit: "month" | "quarter" | "year"; periods: string[]; names: PetNameStat[] };
   /** Best first, taking turns between the people. More than a card needs, so some are spare. */
   loveThings: LoveThing[];
+  /**
+   * The first "I love you", or the first message that says "love" if that never appears.
+   * Null when the chat has neither.
+   */
+  firstLove: { date: string; said: "i-love-you" | "love" } | null;
+  /** The five emoji used most often in affectionate messages. Empty when there are none. */
+  affectionEmojis: { emoji: string; count: number }[];
   /** These are null when the chat has too little to go on. */
   goldenHour: { hour: number; messages: number; share: number } | null;
   loveStreak: { days: number; from: string; to: string } | null;

@@ -111,6 +111,44 @@ describe("analyse", () => {
     expect(run(days.map((d) => say(`${d}T10:00`, "Ann", "love"))).loveStreak).toEqual({ days: 4, from: "2024-02-27", to: "2024-03-01" });
   });
 
+  it("counts a pet name with no “love” towards the streak", () => {
+    const stats = run([
+      say("2024-02-01T10:00", "Ann", "night babe"),
+      say("2024-02-02T10:00", "Bob", "night babe"),
+      say("2024-02-04T10:00", "Ann", "hello"),
+    ]);
+    expect(stats.loveStreak).toEqual({ days: 2, from: "2024-02-01", to: "2024-02-02" });
+  });
+
+  it("finds the first I love you, and falls back to love", () => {
+    expect(
+      run([say("2023-10-14T21:00", "Ann", "I love you"), say("2023-11-01T21:00", "Bob", "i love you too")]).firstLove,
+    ).toEqual({ date: "2023-10-14", said: "i-love-you" });
+    expect(run([say("2024-01-02T09:00", "Ann", "I love rainy days")]).firstLove).toEqual({ date: "2024-01-02", said: "love" });
+    expect(run([say("2024-01-02T09:00", "Ann", "hello")]).firstLove).toBeNull();
+  });
+
+  it("leaves excluded days out of the first I love you", () => {
+    const stats = run(
+      [say("2024-01-01T09:00", "Ann", "I love you"), say("2024-01-03T09:00", "Bob", "I love you")],
+      { excludeDates: [{ from: "2024-01-01", to: "2024-01-01" }] },
+    );
+    expect(stats.firstLove).toEqual({ date: "2024-01-03", said: "i-love-you" });
+  });
+
+  it("counts emoji only in affectionate messages, and keeps the top five", () => {
+    const stats = run([
+      say("2024-01-01T09:00", "Ann", "love ❤️❤️😂"),
+      say("2024-01-01T09:01", "Bob", "hello 🎉🎉🎉"),
+      say("2024-01-01T09:02", "Ann", "night babe 🥹"),
+      say("2024-01-01T09:03", "Bob", "I love you 🥰😘❤️"),
+    ]);
+    expect(stats.affectionEmojis[0]).toEqual({ emoji: "❤️", count: 3 });
+    expect(stats.affectionEmojis).toHaveLength(5);
+    expect(new Set(stats.affectionEmojis.map(({ emoji }) => emoji))).toEqual(new Set(["❤️", "😂", "🥹", "🥰", "😘"]));
+    expect(stats.affectionEmojis.some(({ emoji }) => emoji === "🎉")).toBe(false);
+  });
+
   it("finds the busiest hour and the faster replier, ignoring overnight gaps", () => {
     const messages = Array.from({ length: 12 }, (_, i) => {
       const day = `2024-01-${String(i + 1).padStart(2, "0")}`;

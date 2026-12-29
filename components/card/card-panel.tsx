@@ -1,7 +1,7 @@
 import { memo } from "react";
 
 import { LogoMark } from "@/components/logo";
-import { extraBubble, formatNumber, includedBubbles } from "@/lib/card/bubbles";
+import { extraBubble, formatNumber } from "@/lib/card/bubbles";
 import { fitMessage, MESSAGE_AREA, MESSAGE_GAP, MESSAGE_LINE_HEIGHT } from "@/lib/card/message";
 import { type CardDesign, PANEL_WIDTH } from "@/lib/card/types";
 import type { PanelSide } from "@/lib/print/formats";
@@ -13,6 +13,7 @@ import { Avatar, ChatBubbles, ChatHeader } from "./chat-screen";
 import { Doodles } from "./doodles";
 import { EmojiText } from "./emoji-text";
 import { LoveCollageFront } from "./LoveCollageFront";
+import { StatsPanel } from "./StatsPanel";
 
 /** Extra space around the panel that the printer cuts off, in panel units. */
 export interface Bleed {
@@ -75,9 +76,6 @@ function Pill({ theme, children }: { theme: CardTheme; children: string }) {
 
 function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
   const theme = getTheme(design.theme);
-  const avatar = (size: number) => (
-    <Avatar theme={theme} name={design.recipient} photo={design.photo} size={size} />
-  );
   return (
     <>
       <Wallpaper theme={theme} />
@@ -92,7 +90,7 @@ function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
             animate={animate}
           />
         ) : (
-          <ChatBubbles theme={theme} bubbles={includedBubbles(stats)} avatar={avatar(15)} animate={animate} />
+          <StatsPanel theme={theme} stats={stats} animate={animate} />
         )}
       </div>
     </>
@@ -102,20 +100,22 @@ function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
 function InsideLeftPanel({ design, stats, bleed }: PanelContentProps) {
   const theme = getTheme(design.theme);
   const isStatsPage = hasInsideStatsPage(design);
-  const bubbles = isStatsPage
-    ? includedBubbles(stats)
-    : activeExtras(design).map((extra) => extraBubble(stats, extra)).filter((bubble) => bubble !== null);
-  if (bubbles.length === 0) return null;
+  const bubbles = activeExtras(design).map((extra) => extraBubble(stats, extra)).filter((bubble) => bubble !== null);
+  if (!isStatsPage && bubbles.length === 0) return null;
   return (
     <>
       <Wallpaper theme={theme} />
       <div style={{ ...chatArea(bleed), paddingTop: 16 + bleed.top }}>
         {isStatsPage && <Pill theme={theme}>Our Love Stats</Pill>}
-        <ChatBubbles
-          theme={theme}
-          bubbles={bubbles}
-          avatar={<Avatar theme={theme} name={design.recipient} photo={design.photo} size={15} />}
-        />
+        {isStatsPage ? (
+          <StatsPanel theme={theme} stats={stats} animate={false} />
+        ) : (
+          <ChatBubbles
+            theme={theme}
+            bubbles={bubbles}
+            avatar={<Avatar theme={theme} name={design.recipient} photo={design.photo} size={15} />}
+          />
+        )}
       </div>
     </>
   );

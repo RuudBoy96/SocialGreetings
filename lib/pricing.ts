@@ -6,7 +6,7 @@ export const PRICES = {
   base: 799,
   /** Each extra stat bubble. */
   extraStat: 199,
-  /** The four included stats on the inside left page, when the front is the collage. */
+  /** The love stats on the inside left page, when the front is the collage. */
   insideStatsPage: 249,
 };
 

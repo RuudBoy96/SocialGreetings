@@ -135,7 +135,7 @@ function Editor({ stats, initial }: { stats: ChatStats; initial: CardDesign }) {
                   <span className="whitespace-nowrap">+{formatPrice(PRICES.insideStatsPage)}</span>
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  How often you say “love”, your “I love you” count, kisses and pet names.
+                  Messages together, the first “I love you”, the love stats, favourite emoji and the longest streak.
                 </span>
               </span>
             </label>

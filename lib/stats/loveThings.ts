@@ -14,6 +14,8 @@ const RAMBLE_LENGTH = 45;
 export interface PersonText {
   person: number;
   text: string;
+  /** Local clock time, stored as if it were UTC. */
+  time?: number;
 }
 
 const END = String.raw`(?![\p{L}\p{N}])`;
@@ -137,11 +139,15 @@ interface Group {
   perPerson: Map<number, number>;
   /** The nicest wording seen for each person. */
   best: Map<number, { text: string; thing: string; score: number }>;
+  /** The earliest time this thing was said. */
+  first: number;
 }
+
+const isoDate = (time: number) => (time > 0 ? new Date(time).toISOString().slice(0, 10) : "");
 
 function collect(messages: Iterable<PersonText>): Group[] {
   const groups = new Map<string, Group>();
-  for (const { person, text } of messages) {
+  for (const { person, text, time = 0 } of messages) {
     if (!/love/i.test(text)) continue;
     for (const [, opening = "", clause = ""] of text.replace(LINK, "\n").matchAll(I_LOVE)) {
       const { thing, emoji } = tidy(clause);
@@ -151,7 +157,8 @@ function collect(messages: Iterable<PersonText>): Group[] {
       const key = duplicateKey(thing);
       if (!key) continue;
       let group = groups.get(key);
-      if (!group) groups.set(key, (group = { key, count: 0, perPerson: new Map(), best: new Map() }));
+      if (!group) groups.set(key, (group = { key, count: 0, perPerson: new Map(), best: new Map(), first: time }));
+      if (time > 0 && (group.first === 0 || time < group.first)) group.first = time;
       group.count++;
       group.perPerson.set(person, (group.perPerson.get(person) ?? 0) + 1);
       const wording = { text: phrase, thing, score: score(phrase, thing, 1) };
@@ -167,23 +174,24 @@ function collect(messages: Iterable<PersonText>): Group[] {
  */
 export function findLoveThings(messages: Iterable<PersonText>, limit = MAX_THINGS): LoveThing[] {
   const ranked = collect(messages)
-    .map(({ key, count, perPerson, best }) => {
+    .map(({ key, count, perPerson, best, first }) => {
       const [person] = [...perPerson].sort(([a, x], [b, y]) => y - x || a - b)[0] ?? [0];
       const { text = "", thing = "" } = best.get(person) ?? {};
-      return { id: key, text, person, count, score: score(text, thing, count) };
+      return { id: key, text, person, count, date: isoDate(first), score: score(text, thing, count) };
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
     .slice(0, limit * 5);
 
   const queues = new Map<number, LoveThing[]>();
   const kept: LoveThing[] = [];
-  for (const { id, text, person, count } of ranked) {
+  for (const { id, text, person, count, date } of ranked) {
     const twin = kept.find((other) => isTypo(other.id, id));
     if (twin) {
       twin.count += count;
+      if (date && (!twin.date || date < twin.date)) twin.date = date;
       continue;
     }
-    const item = { id, text, person, count };
+    const item = { id, text, person, count, date };
     kept.push(item);
     queues.set(person, [...(queues.get(person) ?? []), item]);
   }

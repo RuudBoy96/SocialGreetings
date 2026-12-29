@@ -46,6 +46,14 @@ describe("findLoveThings", () => {
     expect(find(`i love ${"really long winded ramblings ".repeat(4)}`)).toEqual([]);
   });
 
+  it("keeps the first day a phrase was said", () => {
+    const [thing] = findLoveThings([
+      { person: 0, text: "i love cats", time: Date.parse("2024-06-02T10:00:00Z") },
+      { person: 1, text: "I love my cats", time: Date.parse("2024-03-08T10:00:00Z") },
+    ]);
+    expect(thing?.date).toBe("2024-03-08");
+  });
+
   it("counts near-duplicates once", () => {
     const messages = ["i love cats", "I love my cats!", "i LOVE the cat", "i love cats so much", "i love chocolate", "i love choclate"];
     const things = findLoveThings(messages.map((text) => ({ person: 0, text })));

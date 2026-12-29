@@ -17,6 +17,8 @@ export interface CollageBubble {
   text: string;
   /** Position in `ChatStats.people`. */
   person: number;
+  /** The day this was first said, as YYYY-MM-DD. Left out for a bubble the person wrote. */
+  date?: string;
 }
 
 export type CollageDensity = "minimal" | "balanced" | "full";

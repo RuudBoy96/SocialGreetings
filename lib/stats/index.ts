@@ -1,5 +1,6 @@
 import type { Message } from "@/lib/parser/types";
 
+import { countEmoji, isAffectionate, mentionsLove, saysILoveYou, topEmoji } from "./affection";
 import { findLoveThings } from "./loveThings";
 import {
   anyWordPattern,
@@ -133,7 +134,7 @@ function goldenHour(messages: PersonMessage[]): ChatStats["goldenHour"] {
   return { hour: hours.indexOf(busiest), messages: busiest, share: busiest / messages.length };
 }
 
-/** The longest run of days in a row on which someone said "love". */
+/** The longest run of days in a row with an affectionate message. */
 function loveStreak(days: Set<number>): ChatStats["loveStreak"] {
   let best = { length: 0, end: 0 };
   let length = 0;
@@ -143,7 +144,7 @@ function loveStreak(days: Set<number>): ChatStats["loveStreak"] {
     previous = day;
     if (length > best.length) best = { length, end: day };
   }
-  if (best.length < 2) return null;
+  if (best.length < 1) return null;
   return {
     days: best.length,
     from: isoDate((best.end - best.length + 1) * DAY_MS),
@@ -207,16 +208,35 @@ export function analyse(allMessages: Message[], options: AnalysisOptions): ChatS
   const sent = zeroes();
   const iLoveYou = zeroes();
   const kisses = zeroes();
+  const removed = new Set((options.removePetNames ?? []).map(normaliseWord));
+  const petMatchers = [...new Set([...DEFAULT_PET_NAMES, ...(options.addPetNames ?? [])].map(normaliseWord))]
+    .filter((word) => word && !removed.has(word))
+    .map(petNameMatcher);
+
   const loveDays = new Set<number>();
+  const emojiCounts = new Map<string, number>();
+  let firstSaid: number | undefined;
+  let firstLoveWord: number | undefined;
   const loves = messages.map(({ text, person, time }) => {
     const love = countLove(text);
     sent[person] = (sent[person] ?? 0) + 1;
     iLoveYou[person] = (iLoveYou[person] ?? 0) + countILoveYou(text);
     kisses[person] = (kisses[person] ?? 0) + countKisses(text);
-    if (love > 0) loveDays.add(Math.floor(time / DAY_MS));
+    if (firstSaid === undefined && saysILoveYou(text)) firstSaid = time;
+    if (firstLoveWord === undefined && mentionsLove(text)) firstLoveWord = time;
+    if (isAffectionate(text, petMatchers)) {
+      loveDays.add(Math.floor(time / DAY_MS));
+      countEmoji(text, emojiCounts);
+    }
     return love;
   });
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const firstLove =
+    firstSaid !== undefined
+      ? { date: isoDate(firstSaid), said: "i-love-you" as const }
+      : firstLoveWord !== undefined
+        ? { date: isoDate(firstLoveWord), said: "love" as const }
+        : null;
 
   return {
     people: options.people.map((person) => person.name),
@@ -232,6 +252,8 @@ export function analyse(allMessages: Message[], options: AnalysisOptions): ChatS
     },
     petNames: petNames(messages, options, first, last),
     loveThings: findLoveThings(messages),
+    firstLove,
+    affectionEmojis: topEmoji(emojiCounts),
     goldenHour: goldenHour(messages),
     loveStreak: loveStreak(loveDays),
     wordCloud: wordCloud(messages),
