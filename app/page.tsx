@@ -48,6 +48,9 @@ export default async function HomePage() {
           >
             See how it works
           </a>
+          <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
+            Works with exports from WhatsApp, Messenger, Instagram, Telegram &amp; iMessage
+          </p>
         </div>
         <CardShowcase {...card} />
       </section>

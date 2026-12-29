@@ -1,6 +1,5 @@
-import type { Platform } from "@/lib/parser/types";
-
-export type ThemeId = Platform | "instagram-dark";
+/** Theme names are our own. Never use a messaging app's name, logo or exact colours. */
+export type ThemeId = "classic-green" | "modern-gradient" | "minimal-blue" | "soft-teal" | "dark-mode";
 
 export interface BubbleStyle {
   background: string;
@@ -13,10 +12,9 @@ export interface BubbleStyle {
   track: string;
 }
 
-/** Everything that makes a card look like one messaging app. */
+/** Everything that gives a card its chat-inspired look. */
 export interface CardTheme {
   id: ThemeId;
-  platform: Platform;
   name: string;
   /** A CSS background, with an optional colour for the doodles drawn on top. */
   wallpaper: { background: string; doodles?: string };
@@ -39,8 +37,8 @@ export interface CardTheme {
     shadow: string;
   };
   pill: { background: string; text: string };
-  /** How the app shows that a message was read. */
+  /** How the card shows that a message was read. */
   receipt: { kind: "ticks" | "avatar"; color: string } | { kind: "text"; label: string; color: string };
-  /** Set to false for apps that do not print the time inside each bubble. */
+  /** Shows a time inside each bubble. */
   showTimes: boolean;
 }

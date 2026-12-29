@@ -9,6 +9,10 @@ export function SiteFooter() {
           Greeting cards made from your chats. Printed and posted in the UK.
         </p>
       </div>
+      <p className="mx-auto max-w-6xl px-5 pb-10 text-xs leading-relaxed text-muted-foreground sm:px-8">
+        Social Greetings is an independent greeting card studio and is not affiliated with, endorsed by, or sponsored
+        by WhatsApp, Meta, Telegram, or Apple.
+      </p>
     </footer>
   );
 }
