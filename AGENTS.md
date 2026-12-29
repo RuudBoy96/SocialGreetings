@@ -15,8 +15,11 @@ from chat exports. It replaced a Flask app, which is still in the git history.
 
 ### Non-obvious rules
 
-- Raw chat text must never reach an API route, server or database. Parsing happens in a Web Worker,
-  and messages must not be sent from the worker to the page.
+- Raw chat text must never reach an API route, server or database. Parsing happens in a Web Worker.
+  The worker may send the page only stats and the short "i love…" phrases from `lib/stats/loveThings.ts`.
+- The header photo must never be uploaded by itself. It leaves the browser only as part of the finished artwork.
+- Name messaging apps only to say which exports work. Card styles must not use their names, logos, icons,
+  drawings or exact brand colours. `lib/themes/themes.test.ts` checks names and colours.
 - Never show or log a caught error from parsing. Browser errors can quote the chat, so use `ChatError`.
 - Message timestamps are local clock times stored as if they were UTC. Read them with `getUTC*()`.
 - Chat text is untrusted. Keep regular expressions free of unbounded backtracking, and add new repeated
@@ -26,6 +29,7 @@ from chat exports. It replaced a Flask app, which is still in the git history.
 - Brand colours are CSS variables in `app/globals.css`. `--terracotta` is decorative and too light for text.
 - Card panels in `components/card/` must carry all their styles inline, because the print export draws
   them inside an SVG where the site's stylesheets do not apply. Only fonts and a small reset are added.
+  Tailwind classes have no effect in print.
 - Lay panels out at `PANEL_WIDTH` and never in viewport units, or print will not match the preview.
 - Put any text a person typed on a card through `EmojiText`. Device emoji differ and do not print reliably.
 - `public/emoji/` is generated. Its group count must match in `scripts/build-emoji.mjs` and `lib/emoji.ts`.

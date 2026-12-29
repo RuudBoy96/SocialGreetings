@@ -5,8 +5,9 @@ customer's browser and are never uploaded.
 
 The app is being rebuilt from Flask to Next.js in milestones. So far it has the design system, brand
 and page shell, the code that reads chats and works out the card stats, the card designs with a 3D
-preview, and the 300 DPI print export. The home page shows an example card. No page uses the chat reader
-or the print export yet. The card studio, checkout and printing are not built. The old Flask app is in the git history.
+preview, and the 300 DPI print export. The home page shows an example card. `/create` is the start of the
+card studio. It works with a sample chat only, and nothing links to it yet. Uploading a chat, checkout and
+printing are not built. The old Flask app is in the git history.
 
 ## Run it locally
 
@@ -34,8 +35,10 @@ npm run build
 - `components/`: shared components, with shadcn/ui parts in `components/ui/`
 - `components/Card3DPreview.tsx`: the folded card that tilts and opens
 - `components/card/`: the four card panels, used for both the preview and the print file
-- `lib/themes/`: colours and bubble shapes for each messaging app
-- `lib/card/`: turns stats into bubbles, fits the message and lays out the word heart
+- `components/studio/`: the controls on `/create`
+- `lib/themes/`: colours and bubble shapes for each card style
+- `lib/card/`: turns stats into bubbles, fits the message, and lays out the word heart and the collage
+- `lib/pricing.ts`: every price, and the total for a card
 - `lib/print/`: print sizes and the export to JPEG, PNG and PDF
 - `lib/emoji.ts`: finds emoji in text and loads their drawings
 - `lib/parser/`: reads chat exports, with one file for each messaging app in `platforms/`
@@ -68,14 +71,28 @@ contain other zips, programs or symbolic links are refused.
 2. Write a `ChatParser` in `lib/parser/platforms/`. Clean names and text with `cleanSender()` and `cleanText()`.
 3. Add it to `PARSERS` in `lib/parser/index.ts`, and add tests to `lib/parser/parser.test.ts`.
 
-## Card themes
+## Card fronts
 
-`lib/themes/` has WhatsApp, Messenger, Instagram light and dark, Telegram and iMessage. The wallpaper
-drawings are our own, not the apps'. To add a theme:
+A card front shows either love stats or a collage of things the couple love.
+
+- `lib/stats/loveThings.ts` finds phrases such as "i love the moon" in the worker. It leaves out "i love you",
+  "i love it", swearing and links, joins near-duplicates, and returns up to 80 of the best.
+- `lib/card/collage.ts` picks 18, 24 or 32 of them, balanced between the two people, and sizes the text so
+  everything stays inside the safe zone. Text is never smaller than 7.7pt on a 7x5in card.
+- With the collage front, the love stats can go on the inside left page for an extra charge. That page then
+  has no room for extra stat bubbles, so `lib/pricing.ts` does not charge for them.
+
+The header photo is opened, checked and cropped in the browser by `lib/card/photo.ts`.
+
+## Card styles
+
+`lib/themes/` has Classic Green, Modern Gradient, Minimal Blue, Soft Teal and Dark Mode. The wallpaper
+drawings are our own. Do not use a messaging app's name, logo, icons, drawings or exact brand colours in a
+style. To add one:
 
 1. Add its id to `ThemeId` in `lib/themes/types.ts`.
-2. Copy an existing theme file, such as `lib/themes/telegram.ts`, and change it.
-3. Add it to `THEMES` in `lib/themes/index.ts`. It then appears in every theme picker.
+2. Copy an existing file, such as `lib/themes/soft-teal.ts`, and change it.
+3. Add it to `THEMES` in `lib/themes/index.ts`. It then appears in every style picker.
 
 ## Print files
 
