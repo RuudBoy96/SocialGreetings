@@ -77,9 +77,10 @@ A card front shows either love stats or a collage of things the couple love.
 
 - `lib/stats/loveThings.ts` finds phrases such as "i love the moon" in the worker. It leaves out "i love you",
   "i love it", swearing and links, joins near-duplicates, and returns up to 80 of the best.
-- `lib/card/collage.ts` picks up to 18, 24 or 32 of them, balanced between the two people, groups them by
-  month, and sizes the text so everything stays inside the safe zone. Text is never smaller than 7.7pt on a
-  7x5in card. Month labels and stamps mean a card often holds fewer than the density target.
+- `lib/card/collage.ts` fills the card with them, balanced between the two people, groups them by month,
+  and sizes the text so everything stays inside the safe zone. Text is never smaller than 7.7pt on a
+  7x5in card. A fuller card uses smaller text, so it can hold more bubbles. Month labels sit in the same rows,
+  and each row runs to the edge of the card. Longer phrases wrap onto two or three lines.
 - The stats front, and the inside left page, show messages together, the first “I love you”, the four love
   stats, the top emoji from affectionate messages, and the longest streak. Those numbers are counted in the
   worker.
