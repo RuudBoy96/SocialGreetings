@@ -4,7 +4,7 @@ import {
   COLLAGE_AREA,
   COLLAGE_GAP,
   COLLAGE_LINE_HEIGHT,
-  collageFlow,
+  collageItems,
   fitCollage,
   monthBox,
   MONTH_SIZE,
@@ -60,7 +60,7 @@ export function LoveCollageFront({
         fontWeight: 500,
       }}
     >
-      {collageFlow(shown, size).map((item, i) => {
+      {collageItems(shown, size).map((item, i) => {
         if (item.kind === "month") {
           return (
             <div
@@ -98,10 +98,10 @@ export function LoveCollageFront({
               alignItems: "center",
               flexGrow: 0,
               flexShrink: 0,
-              // The grown width is set outright, so the preview and the print SVG fill each row the same way.
-              flexBasis: Math.min(COLLAGE_AREA.width, box.width + item.grow),
-              width: Math.min(COLLAGE_AREA.width, box.width + item.grow),
-              maxWidth: Math.min(COLLAGE_AREA.width, box.width + item.grow),
+              // Each bubble stays the width of its own text. A spare gap takes another phrase instead.
+              flexBasis: box.width,
+              width: box.width,
+              maxWidth: box.width,
               padding: `${padding.y}px ${padding.x}px`,
               borderRadius: radius,
               background: style.background,

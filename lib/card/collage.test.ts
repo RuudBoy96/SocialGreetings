@@ -7,8 +7,8 @@ import {
   bubbleBox,
   COLLAGE_AREA,
   COLLAGE_GAP,
-  collageFlow,
   collageItems,
+  rowGaps,
   DENSITIES,
   fillCollage,
   fitCollage,
@@ -122,61 +122,29 @@ describe("collageItems", () => {
   });
 });
 
-describe("collageFlow", () => {
-  it("fills the first row beside the opening month label", () => {
-    const bubbles = fillCollage([], stats.loveThings, "full");
-    const size = fitCollage(bubbles, "full").size;
-    const flow = collageFlow(bubbles, size);
-    const first = flow[0];
-    const next = flow[1];
-    expect(first?.kind).toBe("month");
-    expect(next?.kind).toBe("bubble");
-    if (first?.kind === "month" && next?.kind === "bubble") {
-      const used = monthBox(first.label).width + COLLAGE_GAP.column + bubbleBox(next, size).width;
-      expect(used).toBeGreaterThan(300);
-      expect(next.grow).toBeLessThan(64);
-    }
+describe("collage packing", () => {
+  it("puts a later phrase on a row when the next phrase does not fit", () => {
+    const bubbles = [
+      { id: "a-wide", text: "i love watching old films on rainy Sundays", person: 0 },
+      { id: "b-long", text: "i love crispy roast potatoes", person: 1 },
+      { id: "c-short", text: "i love cats", person: 0 },
+    ];
+    const items = collageItems(bubbles, 12).filter((item) => item.kind === "bubble");
+    expect(items.map((item) => item.id)).toEqual(["a-wide", "c-short", "b-long"]);
   });
 
-  it.each(densities)("fills each shared %s row out to the card edge", (density) => {
+  it.each(densities)("keeps every %s bubble at the width of its text", (density) => {
     const bubbles = fillCollage([], stats.loveThings, density);
     const size = fitCollage(bubbles, density).size;
-    const flow = collageFlow(bubbles, size);
-    const rows: (typeof flow)[] = [];
-    let row: typeof flow = [];
+    const items = collageItems(bubbles, size);
     let used = 0;
-    for (const item of flow) {
+    for (const item of items) {
       const width = item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width;
-      const next = row.length === 0 ? width : used + COLLAGE_GAP.column + width;
-      if (row.length > 0 && next > COLLAGE_AREA.width) {
-        rows.push(row);
-        row = [item];
-        used = width;
-      } else {
-        row.push(item);
-        used = next;
-      }
+      if (item.kind === "bubble") expect(width).toBe(bubbleBox(item, size).width);
+      const next = used === 0 ? width : used + COLLAGE_GAP.column + width;
+      used = used > 0 && next > COLLAGE_AREA.width ? width : next;
+      expect(used).toBeLessThanOrEqual(COLLAGE_AREA.width + 0.5);
     }
-    if (row.length > 0) rows.push(row);
-
-    const filled = rows.filter((line) => line.some((item) => item.kind === "bubble"));
-    expect(filled.length).toBeGreaterThan(4);
-    for (const line of filled) {
-      const grown = line.reduce((sum, item, index) => {
-        const width =
-          item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width + item.grow;
-        return sum + width + (index > 0 ? COLLAGE_GAP.column : 0);
-      }, 0);
-      expect(grown).toBeGreaterThanOrEqual(COLLAGE_AREA.width - 1);
-      expect(grown).toBeLessThanOrEqual(COLLAGE_AREA.width + 0.5);
-    }
-    for (const line of rows) {
-      const wrappedOnly = line.every((item) => item.kind === "month" || bubbleBox(item, size).lines > 1);
-      if (!wrappedOnly) {
-        for (const item of line) {
-          if (item.kind === "bubble" && bubbleBox(item, size).lines > 1) expect(item.grow).toBe(0);
-        }
-      }
-    }
+    expect(rowGaps(bubbles, size).every((gap) => gap >= -0.5)).toBe(true);
   });
 });

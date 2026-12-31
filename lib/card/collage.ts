@@ -87,176 +87,47 @@ const monthKey = (bubble: CollageBubble) => bubble.date?.slice(0, 7) ?? "";
 const itemWidth = (item: CollageItem, size: number) =>
   item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width;
 
-/** Width of a row, including the gaps between its items. */
-function rowUsed(widths: number[], reserved: number): number {
-  let used = reserved;
-  for (const width of widths) used = used === 0 ? width : used + COLLAGE_GAP.column + width;
-  return used;
+/** The earliest bubble that still fits in the space left on the open row. */
+function nextFit(waiting: CollageBubble[], size: number, room: number, month: string): CollageBubble | undefined {
+  return waiting.find((bubble) => monthKey(bubble) === month && bubbleBox(bubble, size).width <= room + 0.5);
 }
 
 /**
- * Picks the bubbles for one row. The earliest bubble stays on the row, and later bubbles
- * may move up when that fills the row more cleanly. A later month joins only after every
- * earlier bubble is already placed, so the months stay in order.
- */
-function pickRow(waiting: CollageBubble[], size: number, reserved: number): CollageBubble[] {
-  const first = waiting[0];
-  if (!first) return [];
-  const widthOf = (bubble: CollageBubble) => bubbleBox(bubble, size).width;
-  const month = monthKey(first);
-  const pool = waiting.filter((bubble) => monthKey(bubble) === month).slice(0, 8);
-
-  const fullest = (start: CollageBubble) => {
-    let chosen = [start];
-    let usedBest = rowUsed([widthOf(start)], reserved);
-    let skipBest = 0;
-    const others = pool.filter((bubble) => bubble.id !== start.id);
-    const limit = 1 << others.length;
-    for (let mask = 1; mask < limit; mask++) {
-      const picked = [start];
-      let skip = 0;
-      for (let i = 0; i < others.length; i++) {
-        if (mask & (1 << i)) picked.push(others[i]!);
-        else skip += 1;
-      }
-      const used = rowUsed(picked.map(widthOf), reserved);
-      if (used > COLLAGE_AREA.width) continue;
-      const fuller = used > usedBest + 0.5;
-      const same = Math.abs(used - usedBest) <= 0.5;
-      if (fuller || (same && (skip < skipBest || (skip === skipBest && picked.length > chosen.length)))) {
-        chosen = picked;
-        usedBest = used;
-        skipBest = skip;
-      }
-    }
-    return { chosen, used: usedBest };
-  };
-
-  const starters = pool.filter((bubble) => rowUsed([widthOf(bubble)], reserved) <= COLLAGE_AREA.width);
-  const opener = starters.includes(first) ? first : starters[0];
-  if (!opener) return [first];
-  let best = fullest(opener).chosen;
-  let bestUsed = rowUsed(best.map(widthOf), reserved);
-  // The earliest bubble stays first unless that leaves a wide gap and another bubble from
-  // the same month fills the row much more cleanly.
-  if (COLLAGE_AREA.width - bestUsed > 56) {
-    for (const start of starters) {
-      if (start.id === opener.id) continue;
-      const candidate = fullest(start);
-      if (candidate.used > bestUsed + 36) {
-        best = candidate.chosen;
-        bestUsed = candidate.used;
-      }
-    }
-  }
-
-  const chosen = new Set(best.map((bubble) => bubble.id));
-  const monthLeft = waiting.some((bubble) => monthKey(bubble) === month && !chosen.has(bubble.id));
-  // A wide bubble from this month is still waiting, so a later month stays behind it.
-  if (!monthLeft) {
-    let cursor = month;
-    let open = true;
-    while (open) {
-      const next = waiting.find((bubble) => !chosen.has(bubble.id) && monthKey(bubble) > cursor);
-      if (!next) break;
-      const nextMonth = monthKey(next);
-      const later = waiting.filter((bubble) => monthKey(bubble) === nextMonth).slice(0, 6);
-      let added = false;
-      for (const bubble of later) {
-        if (chosen.has(bubble.id)) continue;
-        const used = rowUsed([...best, bubble].map(widthOf), reserved);
-        if (used > COLLAGE_AREA.width) continue;
-        best.push(bubble);
-        chosen.add(bubble.id);
-        bestUsed = used;
-        added = true;
-      }
-      const stillLeft = waiting.some((bubble) => monthKey(bubble) === nextMonth && !chosen.has(bubble.id));
-      if (!added || stillLeft) open = false;
-      else cursor = nextMonth;
-    }
-  }
-  return best.sort(byDate);
-}
-
-/**
- * Packs bubbles onto the row that is already open. `open` is the width used on that row,
- * or 0 when the next bubble starts a new row.
+ * Packs bubbles onto the row that is already open. Bubbles keep the width of their text.
+ * When the next phrase does not fit, a later phrase from the same month takes the gap.
+ * A later month joins only after this month is finished, so the months stay in order.
  */
 function packCluster(bubbles: CollageBubble[], size: number, open: number): { packed: CollageBubble[]; open: number } {
   const waiting = [...bubbles].sort(byDate);
   const packed: CollageBubble[] = [];
   let used = open;
   while (waiting.length > 0) {
-    let reserved = used > 0 ? used : 0;
-    let row = pickRow(waiting, size, reserved);
-    const rowWidth = rowUsed(
-      row.map((bubble) => bubbleBox(bubble, size).width),
-      reserved,
-    );
-    // Nothing from this run fits beside what is already on the row.
-    if (reserved > 0 && rowWidth > COLLAGE_AREA.width) {
-      reserved = 0;
-      used = 0;
-      row = pickRow(waiting, size, 0);
+    const room = used === 0 ? COLLAGE_AREA.width : COLLAGE_AREA.width - used - COLLAGE_GAP.column;
+    const month = monthKey(waiting[0]!);
+    let choice = nextFit(waiting, size, room, month);
+    // This month still has phrases, but none fit the gap. The next month waits its turn.
+    if (!choice && waiting.some((bubble) => monthKey(bubble) === month)) {
+      if (used > 0) {
+        used = 0;
+        continue;
+      }
+      choice = waiting.find((bubble) => monthKey(bubble) === month);
     }
-    for (const bubble of row) {
-      const width = bubbleBox(bubble, size).width;
-      used = used === 0 ? width : used + COLLAGE_GAP.column + width;
-      packed.push(bubble);
-      waiting.splice(waiting.indexOf(bubble), 1);
+    if (!choice) {
+      const later = waiting.find((bubble) => bubbleBox(bubble, size).width <= room + 0.5);
+      if (!later && used > 0) {
+        used = 0;
+        continue;
+      }
+      choice = later ?? waiting[0];
     }
+    if (!choice) break;
+    const width = bubbleBox(choice, size).width;
+    used = used === 0 ? width : used + COLLAGE_GAP.column + width;
+    packed.push(choice);
+    waiting.splice(waiting.indexOf(choice), 1);
   }
   return { packed, open: used };
-}
-
-export type CollageFlowItem = CollageItem & {
-  /** Extra width this bubble may grow by, so its row reaches the right edge. */
-  grow: number;
-};
-
-/**
- * The bubbles and month labels in drawing order, with the spare width each bubble may take.
- * Growth uses the same row breaks as the card, so a row can fill without wrapping early.
- */
-export function collageFlow(bubbles: CollageBubble[], size: number): CollageFlowItem[] {
-  const items = collageItems(bubbles, size);
-  const rows: CollageItem[][] = [];
-  let row: CollageItem[] = [];
-  let used = 0;
-  for (const item of items) {
-    const width = itemWidth(item, size);
-    const next = row.length === 0 ? width : used + COLLAGE_GAP.column + width;
-    if (row.length > 0 && next > COLLAGE_AREA.width) {
-      rows.push(row);
-      row = [item];
-      used = width;
-    } else {
-      row.push(item);
-      used = next;
-    }
-  }
-  if (row.length > 0) rows.push(row);
-
-  const grow = new Map<string, number>();
-  for (const line of rows) {
-    // One-line bubbles take the spare width. A wrapped bubble grows only when the row has none,
-    // so a two-line phrase can still reach the edge.
-    const oneLine = line.filter((item) => item.kind === "bubble" && bubbleBox(item, size).lines === 1);
-    const bubblesOnRow = oneLine.length > 0 ? oneLine : line.filter((item) => item.kind === "bubble");
-    if (bubblesOnRow.length === 0) continue;
-    const leftover = COLLAGE_AREA.width - rowUsed(line.map((item) => itemWidth(item, size)), 0);
-    if (leftover <= 0) continue;
-    const spare = Math.floor(leftover);
-    const each = Math.floor(spare / bubblesOnRow.length);
-    let rest = spare - each * bubblesOnRow.length;
-    for (const bubble of bubblesOnRow) {
-      const extra = rest > 0 ? 1 : 0;
-      if (rest > 0) rest -= 1;
-      grow.set(bubble.id, each + extra);
-    }
-  }
-  return items.map((item) => ({ ...item, grow: item.kind === "bubble" ? (grow.get(item.id) ?? 0) : 0 }));
 }
 
 /**
@@ -305,65 +176,23 @@ export function collageItems(bubbles: CollageBubble[], size = MIN_COLLAGE_SIZE):
   }
   const packed = packCluster(undated, size, open);
   for (const bubble of packed.packed) items.push({ ...bubble, kind: "bubble" });
-  return rebalanceLastRow(items, size);
+  return items;
 }
 
-/** Width of one laid-out row, before any bubble grows. */
-function lineWidth(line: CollageItem[], size: number): number {
-  return rowUsed(
-    line.map((item) => itemWidth(item, size)),
-    0,
-  );
-}
-
-function flowRows(items: CollageItem[], size: number): CollageItem[][] {
-  const rows: CollageItem[][] = [];
-  let row: CollageItem[] = [];
+/** Space left on each row, used when another phrase can still join that row. */
+export function rowGaps(bubbles: CollageBubble[], size: number): number[] {
+  const gaps: number[] = [];
   let used = 0;
-  for (const item of items) {
+  for (const item of collageItems(bubbles, size)) {
     const width = itemWidth(item, size);
-    const next = row.length === 0 ? width : used + COLLAGE_GAP.column + width;
-    if (row.length > 0 && next > COLLAGE_AREA.width) {
-      rows.push(row);
-      row = [item];
+    if (used > 0 && used + COLLAGE_GAP.column + width <= COLLAGE_AREA.width) used += COLLAGE_GAP.column + width;
+    else {
+      if (used > 0) gaps.push(COLLAGE_AREA.width - used);
       used = width;
-    } else {
-      row.push(item);
-      used = next;
     }
   }
-  if (row.length > 0) rows.push(row);
-  return rows;
-}
-
-/**
- * A single short bubble on the last row would have to stretch across the card.
- * A bubble from the row above moves down when the last bubble still cannot fit
- * on that shorter row, and the two fit together beside each other.
- */
-function rebalanceLastRow(items: CollageItem[], size: number): CollageItem[] {
-  const rows = flowRows(items, size);
-  const last = rows.at(-1);
-  const previous = rows.at(-2);
-  const lone = last?.length === 1 ? last[0] : undefined;
-  if (!previous || !lone || lone.kind !== "bubble") return items;
-  if (previous.filter((item) => item.kind === "bubble").length < 2) return items;
-
-  for (let index = previous.length - 1; index >= 0; index--) {
-    const moving = previous[index];
-    if (!moving || moving.kind !== "bubble") continue;
-    const kept = previous.filter((item) => item.id !== moving.id);
-    if (kept.length === 0) continue;
-    const room = COLLAGE_AREA.width - lineWidth(kept, size);
-    // The last bubble has to stay on its own row, or it jumps back up and nothing changes.
-    if (itemWidth(lone, size) + COLLAGE_GAP.column <= room) continue;
-    if (lineWidth([lone, moving], size) > COLLAGE_AREA.width) continue;
-    const next = items.filter((item) => item.id !== moving.id);
-    const end = next.findIndex((item) => item.id === lone.id);
-    next.splice(end + 1, 0, moving);
-    return next;
-  }
-  return items;
+  if (used > 0) gaps.push(COLLAGE_AREA.width - used);
+  return gaps;
 }
 
 interface BubbleBox {
@@ -467,11 +296,19 @@ export function fillCollage(
   for (const { person } of kept) perPerson.set(person, (perPerson.get(person) ?? 0) + 1);
 
   // Keep adding while the next phrase still fits at this density's smallest text.
+  // A phrase that fits a gap on an existing row goes in before one that would start a new row.
   while (waiting.length > 0) {
+    const gaps = rowGaps(bubbles, smallest);
     const order = waiting
       .map((thing, index) => ({ thing, index, have: perPerson.get(thing.person) ?? 0 }))
       .sort((a, b) => a.have - b.have || a.index - b.index);
-    const choice = order.find(({ thing }) => fitsAt([...bubbles, asBubble(thing)], smallest));
+    const fitsGap = (thing: LoveThing) => {
+      const width = bubbleBox(asBubble(thing), smallest).width;
+      return gaps.some((gap) => width + COLLAGE_GAP.column <= gap + 0.5);
+    };
+    const choice =
+      order.find(({ thing }) => fitsGap(thing) && fitsAt([...bubbles, asBubble(thing)], smallest)) ??
+      order.find(({ thing }) => fitsAt([...bubbles, asBubble(thing)], smallest));
     if (!choice) break;
     waiting.splice(choice.index, 1);
     const bubble = asBubble(choice.thing);
