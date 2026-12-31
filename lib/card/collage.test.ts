@@ -117,10 +117,27 @@ describe("collageItems", () => {
     const labels = items.filter((item) => item.kind === "month");
     expect(labels.length).toBeGreaterThan(0);
     expect(labels.length).toBeLessThanOrEqual(4);
-    const months = items.flatMap((item) => (item.kind === "bubble" && item.date ? [item.date.slice(0, 7)] : []));
-    expect(months).toEqual([...months].sort());
+    const marks = items.flatMap((item, index) => (item.kind === "month" ? [index] : []));
+    for (let i = 0; i < marks.length; i++) {
+      const label = items[marks[i]!];
+      const next = items[marks[i + 1]!];
+      const from = label?.kind === "month" ? labelMonth(label.label) : "";
+      const until = next?.kind === "month" ? labelMonth(next.label) : "9999";
+      for (const item of items.slice(marks[i]! + 1, marks[i + 1] ?? items.length)) {
+        if (item.kind === "bubble" && item.date) {
+          expect(item.date.slice(0, 7) >= from).toBe(true);
+          expect(item.date.slice(0, 7) < until).toBe(true);
+        }
+      }
+    }
   });
 });
+
+function labelMonth(label: string): string {
+  const [name, year] = label.split(" ");
+  const month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].indexOf(name ?? "") + 1;
+  return `${year}-${String(month).padStart(2, "0")}`;
+}
 
 describe("collage packing", () => {
   it("puts a later phrase on a row when the next phrase does not fit", () => {
@@ -131,6 +148,55 @@ describe("collage packing", () => {
     ];
     const items = collageItems(bubbles, 12).filter((item) => item.kind === "bubble");
     expect(items.map((item) => item.id)).toEqual(["a-wide", "c-short", "b-long"]);
+  });
+
+  it("fills a gap with a later phrase from the same month group", () => {
+    const bubbles = [
+      { id: "jan-short", text: "i love cats", person: 0, date: "2024-01-20" },
+      { id: "jan-wide", text: "I love rainy Sundays with nowhere to be", person: 1, date: "2024-01-30" },
+      { id: "feb-short", text: "i love the moon tonight", person: 0, date: "2024-02-09" },
+      { id: "mar", text: "i love garlic bread", person: 1, date: "2024-03-10" },
+      { id: "apr", text: "i love fresh sheets", person: 0, date: "2024-04-09" },
+      { id: "may", text: "i love silly hats", person: 1, date: "2024-05-09" },
+      { id: "jun", text: "i love a jigsaw", person: 0, date: "2024-06-09" },
+    ];
+    const items = collageItems(bubbles, 12);
+    const labels = items.flatMap((item, index) => (item.kind === "month" ? [index] : []));
+    const firstGroup = items.slice(labels[0]! + 1, labels[1] ?? items.length);
+    const ids = firstGroup.flatMap((item) => (item.kind === "bubble" ? [item.id] : []));
+    expect(ids.slice(0, 2)).toEqual(["jan-short", "feb-short"]);
+    const size = 12;
+    const room = COLLAGE_AREA.width - bubbleBox(bubbles[0]!, size).width - COLLAGE_GAP.column - monthBox("January 2024").width - COLLAGE_GAP.column;
+    expect(bubbleBox(bubbles[2]!, size).width).toBeLessThanOrEqual(room);
+    expect(bubbleBox(bubbles[1]!, size).width).toBeGreaterThan(room);
+  });
+
+  it("fills a wide leftover with a later phrase that fits the row more closely", () => {
+    const bubbles = fillCollage([], stats.loveThings, "balanced");
+    const size = fitCollage(bubbles, "balanced").size;
+    const items = collageItems(bubbles, size);
+    const rows: string[][] = [];
+    let used = 0;
+    let row: string[] = [];
+    for (const item of items) {
+      const width = item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width;
+      const label = item.kind === "month" ? item.label : item.text;
+      if (used > 0 && used + COLLAGE_GAP.column + width > COLLAGE_AREA.width) {
+        rows.push(row);
+        used = 0;
+        row = [];
+      }
+      used = used === 0 ? width : used + COLLAGE_GAP.column + width;
+      row.push(label);
+    }
+    if (row.length) rows.push(row);
+    const hats = rows.find((entry) => entry.some((text) => text.includes("silly hats")));
+    expect(hats?.some((text) => text.includes("big candle"))).toBe(true);
+    expect(COLLAGE_AREA.width - hats!.reduce((sum, text, index) => {
+      const item = items.find((entry) => (entry.kind === "month" ? entry.label : entry.text) === text)!;
+      const width = item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width;
+      return sum + width + (index > 0 ? COLLAGE_GAP.column : 0);
+    }, 0)).toBeLessThan(120);
   });
 
   it.each(densities)("keeps every %s bubble at the width of its text", (density) => {

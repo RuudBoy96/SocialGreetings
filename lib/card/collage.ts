@@ -82,48 +82,66 @@ export type CollageItem = CollageDivider | (CollageBubble & { kind: "bubble" });
 const byDate = (a: CollageBubble, b: CollageBubble) =>
   (a.date || "9999").localeCompare(b.date || "9999") || a.id.localeCompare(b.id);
 
-const monthKey = (bubble: CollageBubble) => bubble.date?.slice(0, 7) ?? "";
-
 const itemWidth = (item: CollageItem, size: number) =>
   item.kind === "month" ? monthBox(item.label).width : bubbleBox(item, size).width;
 
-/** The earliest bubble that still fits in the space left on the open row. */
-function nextFit(waiting: CollageBubble[], size: number, room: number, month: string): CollageBubble | undefined {
-  return waiting.find((bubble) => monthKey(bubble) === month && bubbleBox(bubble, size).width <= room + 0.5);
+const fitsRoom = (bubble: CollageBubble, size: number, room: number) => bubbleBox(bubble, size).width <= room + 0.5;
+/** A leftover this wide can take a later phrase that fills the row more closely. */
+const WIDE_LEFTOVER = 120;
+/** The later phrase has to save at least this much room before it jumps the queue. */
+const LEFTOVER_GAIN = 20;
+
+/**
+ * Picks the next phrase. Date order stays while the next phrase fits and the row stays tight.
+ * A wide leftover takes the phrase that fills it most closely. When the next phrase does not
+ * fit, the earliest later phrase that does takes the gap.
+ */
+function nextFit(
+  waiting: CollageBubble[],
+  size: number,
+  room: number,
+  starting: boolean,
+  tighten: boolean,
+): CollageBubble | undefined {
+  const next = waiting[0];
+  if (starting) return next && fitsRoom(next, size, room) ? next : (waiting.find((bubble) => fitsRoom(bubble, size, room)) ?? next);
+  if (tighten && next && fitsRoom(next, size, room)) {
+    const leftover = room - bubbleBox(next, size).width - COLLAGE_GAP.column;
+    if (leftover < WIDE_LEFTOVER) return next;
+    const tighter = waiting.filter(
+      (bubble) =>
+        fitsRoom(bubble, size, room) && room - bubbleBox(bubble, size).width - COLLAGE_GAP.column <= leftover - LEFTOVER_GAIN,
+    );
+    if (tighter.length === 0) return next;
+    return tighter.reduce((best, bubble) => (bubbleBox(bubble, size).width > bubbleBox(best, size).width ? bubble : best));
+  }
+  return waiting.find((bubble) => fitsRoom(bubble, size, room));
 }
 
 /**
- * Packs bubbles onto the row that is already open. Bubbles keep the width of their text.
- * When the next phrase does not fit, a later phrase from the same month takes the gap.
- * A later month joins only after this month is finished, so the months stay in order.
+ * Packs one month group onto the row that is already open. Bubbles keep the width of their text.
+ * The group can cover several months under one label. When the next phrase does not fit,
+ * or would leave a wide gap, a later phrase from the same group takes the row. The next
+ * group waits for its own label.
  */
 function packCluster(bubbles: CollageBubble[], size: number, open: number): { packed: CollageBubble[]; open: number } {
   const waiting = [...bubbles].sort(byDate);
   const packed: CollageBubble[] = [];
   let used = open;
+  let bubblesOnRow = 0;
   while (waiting.length > 0) {
     const room = used === 0 ? COLLAGE_AREA.width : COLLAGE_AREA.width - used - COLLAGE_GAP.column;
-    const month = monthKey(waiting[0]!);
-    let choice = nextFit(waiting, size, room, month);
-    // This month still has phrases, but none fit the gap. The next month waits its turn.
-    if (!choice && waiting.some((bubble) => monthKey(bubble) === month)) {
-      if (used > 0) {
-        used = 0;
-        continue;
-      }
-      choice = waiting.find((bubble) => monthKey(bubble) === month);
-    }
-    if (!choice) {
-      const later = waiting.find((bubble) => bubbleBox(bubble, size).width <= room + 0.5);
-      if (!later && used > 0) {
-        used = 0;
-        continue;
-      }
-      choice = later ?? waiting[0];
+    const choice = nextFit(waiting, size, room, used === 0, bubblesOnRow > 0);
+    // Nothing left in this group fits the gap, so the row ends and the next phrase starts a new one.
+    if (!choice && used > 0) {
+      used = 0;
+      bubblesOnRow = 0;
+      continue;
     }
     if (!choice) break;
     const width = bubbleBox(choice, size).width;
     used = used === 0 ? width : used + COLLAGE_GAP.column + width;
+    bubblesOnRow += 1;
     packed.push(choice);
     waiting.splice(waiting.indexOf(choice), 1);
   }

@@ -80,8 +80,8 @@ A card front shows either love stats or a collage of things the couple love.
 - `lib/card/collage.ts` fills the card with them, balanced between the two people, groups them by month,
   and sizes the text so everything stays inside the safe zone. Text is never smaller than 7.7pt on a
   7x5in card. A fuller card uses smaller text, so it can hold more bubbles. Month labels sit in the same rows.
-  Bubbles keep the width of their text. When a row has space, another phrase joins it. Longer phrases wrap
-  onto two or three lines.
+  Bubbles keep the width of their text. When a row has space, a later phrase from the same months joins it,
+  including when the next phrase would leave a wide gap. Longer phrases wrap onto two or three lines.
 - The stats front, and the inside left page, show messages together, the first “I love you”, the four love
   stats, the top emoji from affectionate messages, and the longest streak. Those numbers are counted in the
   worker.
