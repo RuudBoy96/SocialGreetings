@@ -14,8 +14,14 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
           <Link
-            href="/#how-it-works"
+            href="/#pricing"
             className="hidden h-11 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
+          >
+            Pricing
+          </Link>
+          <Link
+            href="/#how-it-works"
+            className="hidden h-11 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 md:inline-flex"
           >
             How it works
           </Link>

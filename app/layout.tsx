@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { formatPrice, PRICES } from "@/lib/pricing";
 
 import { fraunces, inter, jakarta } from "./fonts";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Social Greetings",
   },
   description:
-    "Turn a real chat into a printed greeting card, posted straight to their door. Your chat file never leaves your device.",
+    `Turn a real chat into a printed greeting card from ${formatPrice(PRICES.base)}, with UK delivery included. Your chat file never leaves your device.`,
 };
 
 export const viewport: Viewport = {
