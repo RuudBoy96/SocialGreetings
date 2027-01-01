@@ -75,6 +75,9 @@ export function UploadPanel({
           Choose a chat file
         </Button>
         <p className="text-xs text-muted-foreground">.txt, .json or .zip, without photos or videos</p>
+        <a href="/export" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          How to export your chat
+        </a>
       </div>
 
       <div className="grid gap-3">

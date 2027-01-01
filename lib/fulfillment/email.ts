@@ -30,6 +30,14 @@ async function deliver(message: Message): Promise<void> {
   console.info(`Email written for development: ${message.subject}`);
 }
 
+export async function sendContactMessage(input: { name: string; email: string; message: string }): Promise<void> {
+  await deliver({
+    to: process.env.ADMIN_EMAIL || "admin@localhost",
+    subject: "A message from the Social Greetings contact form",
+    text: [`From: ${input.name} <${input.email}>`, "", input.message].join("\n"),
+  });
+}
+
 export async function sendOrderConfirmation(order: Order): Promise<void> {
   if (!order.email) return;
   await deliver({
