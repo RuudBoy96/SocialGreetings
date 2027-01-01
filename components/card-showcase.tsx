@@ -15,7 +15,7 @@ export function CardShowcase({ design, stats }: { design: CardDesign; stats: Cha
   const [front, setFront] = useState<CardFront>(design.front);
   return (
     <div className="min-w-0">
-      <Card3DPreview design={{ ...design, theme, front, pill: DEFAULT_PILLS[front] }} stats={stats} autoPlay />
+      <Card3DPreview design={{ ...design, theme, front, pill: DEFAULT_PILLS[front] }} stats={stats} autoPlay scrubber />
       <div className="mt-6 grid gap-3">
         <Choices legend="Card front" hideLegend options={FRONT_CHOICES} value={front} onChange={setFront} className="justify-center" />
         <Choices legend="Card style" hideLegend options={THEME_CHOICES} value={theme} onChange={setTheme} className="justify-center" />

@@ -123,6 +123,8 @@ export interface Card3DPreviewProps {
   openOnHover?: boolean;
   /** Opens and closes by itself until someone uses the card. */
   autoPlay?: boolean;
+  /** A slider for moving between the front, the inside and the back. */
+  scrubber?: boolean;
   showSafeZone?: boolean;
   className?: string;
 }
@@ -136,9 +138,12 @@ export function Card3DPreview({
   onViewChange,
   openOnHover = false,
   autoPlay = false,
+  scrubber = false,
   showSafeZone = false,
   className,
 }: Card3DPreviewProps) {
+  const views: CardView[] = ["front", "inside", "back"];
+  const viewNames: Record<CardView, string> = { front: "Front", inside: "Inside", back: "Back" };
   const [ownView, setOwnView] = useState<CardView>("front");
   const [playing, setPlaying] = useState(autoPlay);
   const [hovering, setHovering] = useState(false);
@@ -198,12 +203,13 @@ export function Card3DPreview({
   const autoPlaying = playing && inView && !hovering && !reducedMotion;
   useEffect(() => {
     if (!autoPlaying) return;
-    const timer = setInterval(
-      () => setOwnView((current) => (current === "front" ? "inside" : "front")),
-      AUTO_PLAY_MS,
-    );
+    const timer = setInterval(() => {
+      const next = view === "front" ? "inside" : "front";
+      setOwnView(next);
+      onViewChange?.(next);
+    }, AUTO_PLAY_MS);
     return () => clearInterval(timer);
-  }, [autoPlaying]);
+  }, [autoPlaying, view, onViewChange]);
 
   const tiltSpring = { stiffness: 120, damping: 18 };
   const tiltX = useSpring(0, tiltSpring);
@@ -346,6 +352,42 @@ export function Card3DPreview({
           </button>
         )}
       </div>
+      {scrubber && (
+        <div className="mt-4 grid gap-2">
+          <label className="grid gap-2 text-sm font-semibold text-primary">
+            Card view
+            <input
+              type="range"
+              min={0}
+              max={2}
+              step={1}
+              value={Math.max(0, views.indexOf(view))}
+              aria-valuetext={viewNames[view]}
+              onChange={({ target }) => {
+                setPlaying(false);
+                setView(views[Number(target.value)] ?? "front");
+              }}
+              className="h-11 w-full cursor-pointer accent-primary"
+            />
+          </label>
+          <div className="flex justify-between text-xs font-medium text-muted-foreground">
+            {views.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={item === view ? "text-primary" : undefined}
+                onClick={() => {
+                  setPlaying(false);
+                  setView(item);
+                }}
+              >
+                {viewNames[item]}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">Move the slider to see the front, the inside or the back.</p>
+        </div>
+      )}
     </div>
   );
 }
