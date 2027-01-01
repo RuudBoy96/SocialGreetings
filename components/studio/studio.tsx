@@ -9,6 +9,7 @@ import { ChatError, CHAT_ERRORS } from "@/lib/parser/errors";
 import type { DateOrder } from "@/lib/parser/types";
 import type { SamplePlatform } from "@/lib/samples";
 import type { AnalysisOptions, ChatStats, Person } from "@/lib/stats/types";
+import { loadSamplePhoto, SAMPLE_PHOTO_FOR } from "@/lib/samples/photo";
 import { startingDesign } from "@/lib/studio/setup";
 
 import { CheckoutPanel } from "./checkout-panel";
@@ -45,17 +46,23 @@ export function Studio() {
 
   useEffect(() => () => client.current?.dispose(), []);
 
-  const openReady = async (chat: ChatSummary, people: Person[]) => {
+  const openReady = async (chat: ChatSummary, people: Person[], sample = false) => {
     const worker = client.current;
     if (!worker) throw new ChatError("not-open");
-    const options = { people };
+    const ordered =
+      sample && people.some((person) => person.name === SAMPLE_PHOTO_FOR)
+        ? [...people].sort((a, b) => Number(b.name === SAMPLE_PHOTO_FOR) - Number(a.name === SAMPLE_PHOTO_FOR))
+        : people;
+    const options = { people: ordered };
     const stats = await worker.send("analyse", { chatId: chat.id, options });
-    setReady({ chat, options, stats, design: startingDesign(chat, stats) });
+    const design = startingDesign(chat, stats);
+    if (sample && design.recipient === SAMPLE_PHOTO_FOR) design.photo = await loadSamplePhoto();
+    setReady({ chat, options, stats, design });
     setPending(null);
     setChats(null);
   };
 
-  const afterOpen = async (opened: ChatSummary[]) => {
+  const afterOpen = async (opened: ChatSummary[], sample = false) => {
     if (opened.some((chat) => chat.dateOrder && !chat.dateOrder.certain)) {
       setChats(opened);
       return;
@@ -71,7 +78,7 @@ export function Studio() {
       setChats(null);
       return;
     }
-    await openReady(chat, chat.suggestedPeople);
+    await openReady(chat, chat.suggestedPeople, sample);
   };
 
   const run = async (work: () => Promise<void>) => {
@@ -100,7 +107,7 @@ export function Studio() {
   const onSample = (platform: SamplePlatform) =>
     run(async () => {
       const opened = await freshClient().send("openSample", { platform });
-      await afterOpen(opened);
+      await afterOpen(opened, true);
     });
 
   const onDateOrder = (order: DateOrder) =>

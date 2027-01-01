@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { Card3DPreview, type CardView } from "@/components/Card3DPreview";
 import { Choices } from "@/components/choices";
@@ -57,6 +57,7 @@ export function StudioEditor({
   onCheckout: (design: CardDesign) => void;
 }) {
   const [design, setDesign] = useState(initial);
+  const samplePhoto = useRef(initial.recipient === "Ella" ? initial.photo : undefined);
   const [view, setView] = useState<CardView>("front");
   const [showSafeZone, setShowSafeZone] = useState(false);
   const [pane, setPane] = useState<(typeof PANES)[number]["value"]>("card");
@@ -167,7 +168,13 @@ export function StudioEditor({
               onChange={(value) => {
                 const recipientPerson = Number(value);
                 const recipient = stats.people[recipientPerson] ?? design.recipient;
-                change({ recipientPerson, recipient });
+                const photo =
+                  recipient === "Ella" && !design.photo
+                    ? samplePhoto.current
+                    : design.photo === samplePhoto.current && recipient !== "Ella"
+                      ? undefined
+                      : design.photo;
+                change({ recipientPerson, recipient, photo });
               }}
             />
             <label className="grid gap-2 text-sm font-semibold">
@@ -188,7 +195,7 @@ export function StudioEditor({
                 onChange={({ target }) => change({ pill: cleanLine(target.value, CARD_LIMITS.pill) })}
               />
             </label>
-            <PhotoPicker onChange={(photo) => change({ photo })} />
+            <PhotoPicker photo={design.photo} onChange={(photo) => change({ photo })} />
           </Section>
 
           <Section title="Leave things out">

@@ -31,7 +31,13 @@ const ARROWS: Record<string, [number, number]> = {
 };
 
 /** Opens and crops the header photo on this device. Only the cropped copy is passed on. */
-export function PhotoPicker({ onChange }: { onChange: (photo: string | undefined) => void }) {
+export function PhotoPicker({
+  photo: saved,
+  onChange,
+}: {
+  photo?: string;
+  onChange: (photo: string | undefined) => void;
+}) {
   const [photo, setPhoto] = useState<HTMLCanvasElement>();
   const [crop, setCrop] = useState<Crop>(CENTRE_CROP);
   const [problem, setProblem] = useState<PhotoProblem>();
@@ -100,7 +106,7 @@ export function PhotoPicker({ onChange }: { onChange: (photo: string | undefined
 
   return (
     <div className="grid gap-4">
-      {photo && (
+      {(photo || saved) && (
         <div className="flex flex-wrap items-center gap-5">
           <div
             role="group"
@@ -117,9 +123,14 @@ export function PhotoPicker({ onChange }: { onChange: (photo: string | undefined
             className="shrink-0 cursor-grab touch-none overflow-hidden rounded-full border outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
             style={{ width: PREVIEW, height: PREVIEW }}
           >
-            <canvas ref={preview} width={PREVIEW * 2} height={PREVIEW * 2} className="size-full" />
+            {photo ? (
+              <canvas ref={preview} width={PREVIEW * 2} height={PREVIEW * 2} className="size-full" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- the saved photo is a local data URL
+              <img src={saved} alt="" className="size-full object-cover" />
+            )}
           </div>
-          <label className="grid min-w-40 flex-1 gap-2 text-sm font-semibold">
+          {photo && <label className="grid min-w-40 flex-1 gap-2 text-sm font-semibold">
             Zoom
             <input
               type="range"
@@ -130,13 +141,13 @@ export function PhotoPicker({ onChange }: { onChange: (photo: string | undefined
               onChange={({ target }) => changeCrop({ ...crop, zoom: Number(target.value) })}
               className="h-11 w-full cursor-pointer accent-primary"
             />
-          </label>
+          </label>}
         </div>
       )}
       <div className="flex flex-wrap gap-2">
         <label className="relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 bg-card px-5 text-sm font-semibold text-primary hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
           <ImagePlus aria-hidden="true" className="size-4" />
-          {photo ? "Change photo" : "Add a photo"}
+          {photo || saved ? "Change photo" : "Add a photo"}
           <input
             ref={input}
             type="file"
@@ -145,7 +156,7 @@ export function PhotoPicker({ onChange }: { onChange: (photo: string | undefined
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
-        {photo && (
+        {(photo || saved) && (
           <Button variant="ghost" onClick={remove}>
             <Trash2 aria-hidden="true" /> Reset to initials
           </Button>

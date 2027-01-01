@@ -79,7 +79,7 @@ function whatsappSample(): File {
     const date = `${two(time.getDate())}/${two(time.getMonth() + 1)}/${time.getFullYear()}`;
     return `${date}, ${two(time.getHours())}:${two(time.getMinutes())} - ${sender}: ${text}`;
   });
-  return new File([lines.join("\n")], "WhatsApp Chat with Josh.txt", { type: "text/plain" });
+  return new File([lines.join("\n")], "WhatsApp Chat with Ella.txt", { type: "text/plain" });
 }
 
 /** Messenger really does write each UTF-8 byte as its own character. */

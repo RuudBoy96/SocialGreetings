@@ -1,10 +1,19 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { fillCollage } from "@/lib/card/collage";
 import { type CardDesign, DEFAULT_PILLS } from "@/lib/card/types";
 import { parseSources } from "@/lib/parser";
 import { analyse } from "@/lib/stats";
 import type { ChatStats } from "@/lib/stats/types";
+import { birthdayMessage } from "@/lib/studio/setup";
 
 import { sampleFile } from ".";
+
+async function samplePhoto(): Promise<string> {
+  const bytes = await readFile(path.join(process.cwd(), "public", "samples", "ella.jpg"));
+  return `data:image/jpeg;base64,${bytes.toString("base64")}`;
+}
 
 /** The example card on the home page, with real stats from the made-up sample chat. */
 export async function sampleCard(): Promise<{ design: CardDesign; stats: ChatStats }> {
@@ -17,18 +26,15 @@ export async function sampleCard(): Promise<{ design: CardDesign; stats: ChatSta
     stats,
     design: {
       theme: "classic-green",
-      front: "stats",
+      front: "love-collage",
       collage: { density: "balanced", bubbles: fillCollage([], stats.loveThings, "balanced") },
       insideStatsPage: false,
-      recipient: "Josh",
-      recipientPerson: 1,
-      pill: DEFAULT_PILLS.stats,
+      recipient: "Ella",
+      recipientPerson: 0,
+      photo: await samplePhoto(),
+      pill: DEFAULT_PILLS["love-collage"],
       extras: ["golden-hour", "word-cloud", "fastest-responder"],
-      message: {
-        greeting: "Happy birthday, Josh",
-        body: "Four hundred and something days of tacos, terrible puns and goodnight texts, and I would not swap a single one.\n\nHere’s to the next year of us.",
-        signOff: "All my love, Ella xx",
-      },
+      message: birthdayMessage("Ella", "Josh"),
     },
   };
 }

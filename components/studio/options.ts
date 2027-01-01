@@ -3,8 +3,8 @@ import type { CardFront, CollageDensity } from "@/lib/card/types";
 import { type ThemeId, THEMES } from "@/lib/themes";
 
 export const FRONT_CHOICES: Choice<CardFront>[] = [
+  { value: "love-collage", label: "Love messages" },
   { value: "stats", label: "Love stats" },
-  { value: "love-collage", label: "Things we love" },
 ];
 
 export const THEME_CHOICES: Choice<ThemeId>[] = THEMES.map(({ id, name, sent }) => ({

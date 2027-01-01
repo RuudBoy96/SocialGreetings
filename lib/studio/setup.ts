@@ -48,24 +48,29 @@ export function peopleFromSides(
   ];
 }
 
+/** The message a new card starts with. The customer can edit every line. */
+export function birthdayMessage(recipient: string, from?: string) {
+  return {
+    greeting: `Happy birthday, ${recipient}`,
+    body: "A year of ordinary days with you has been my favourite part of us. Thank you for the late-night texts, the terrible jokes, and the way you make even a hard day feel lighter.\n\nI hope this next year is even kinder.",
+    signOff: from ? `All my love, ${from} xx` : "All my love xx",
+  };
+}
+
 export function startingDesign(chat: ChatSummary, stats: ChatStats): CardDesign {
   const named = stats.people.indexOf(chat.title);
   const recipientPerson = named >= 0 ? named : Math.min(1, Math.max(0, stats.people.length - 1));
   const recipient = stats.people[recipientPerson] ?? "";
   return {
     theme: STARTING_THEME[chat.platform],
-    front: "stats",
+    front: "love-collage",
     collage: { density: "balanced", bubbles: fillCollage([], stats.loveThings, "balanced") },
     insideStatsPage: false,
     recipient,
     recipientPerson,
-    pill: DEFAULT_PILLS.stats,
+    pill: DEFAULT_PILLS["love-collage"],
     extras: [],
-    message: {
-      greeting: `Happy birthday, ${recipient}`,
-      body: "Here’s to the next year of us.",
-      signOff: "All my love xx",
-    },
+    message: birthdayMessage(recipient),
   };
 }
 
