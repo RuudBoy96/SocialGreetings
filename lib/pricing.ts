@@ -10,7 +10,7 @@ export const PRICES = {
   insideStatsPage: 249,
 };
 
-const EXTRA_STAT_NAMES: Record<ExtraStat, string> = {
+export const EXTRA_STAT_NAMES: Record<ExtraStat, string> = {
   "golden-hour": "Golden hour",
   "love-streak": "Longest “love” streak",
   "word-cloud": "Heart-shaped word cloud",

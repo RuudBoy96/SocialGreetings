@@ -5,9 +5,10 @@ customer's browser and are never uploaded.
 
 The app is being rebuilt from Flask to Next.js in milestones. So far it has the design system, brand
 and page shell, the code that reads chats and works out the card stats, the card designs with a 3D
-preview, and the 300 DPI print export. The home page shows an example card. `/create` is the start of the
-card studio. It works with a sample chat only, and nothing links to it yet. Uploading a chat, checkout and
-printing are not built. The old Flask app is in the git history.
+preview, and the 300 DPI print export. `/create` is the card studio. A customer can open their own
+chat export or a sample, choose the two people, leave words or dates out, edit the message, and add
+extra stats. The chat is read in the browser. Checkout and printing are not built. The old Flask app
+is in the git history.
 
 ## Run it locally
 

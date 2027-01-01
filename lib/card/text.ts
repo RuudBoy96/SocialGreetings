@@ -21,3 +21,25 @@ export function cleanLine(text: string, maxLength: number): string {
   }
   return result;
 }
+
+/**
+ * Cleans a card message. Line breaks stay, so a greeting, a note and a sign-off can
+ * sit on separate lines, and blank lines are kept to one.
+ */
+export function cleanMessage(text: string, maxLength: number): string {
+  const lines = text
+    .toWellFormed()
+    .normalize("NFC")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => cleanLine(line, maxLength).trimEnd());
+  const joined = lines.join("\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+/, "");
+  let result = "";
+  for (const { text: part, emoji } of splitEmoji(joined)) {
+    for (const piece of emoji ? [part] : part) {
+      if (result.length + piece.length > maxLength) return result.trimEnd();
+      result += piece;
+    }
+  }
+  return result.trimEnd();
+}

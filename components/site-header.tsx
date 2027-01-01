@@ -12,12 +12,18 @@ export function SiteHeader() {
         >
           <Logo />
         </Link>
-        <nav aria-label="Main" className="max-[379px]:hidden">
+        <nav aria-label="Main" className="flex items-center gap-1">
           <Link
             href="/#how-it-works"
-            className="inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="hidden h-11 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
           >
             How it works
+          </Link>
+          <Link
+            href="/create"
+            className="inline-flex h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Make a card
           </Link>
         </nav>
       </div>

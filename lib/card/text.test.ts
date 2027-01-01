@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanLine } from "./text";
+import { cleanLine, cleanMessage } from "./text";
 
 describe("cleanLine", () => {
   it("makes one tidy line and removes hidden characters", () => {
@@ -15,5 +15,15 @@ describe("cleanLine", () => {
   it("never cuts an emoji in half", () => {
     expect(cleanLine("ab👩‍❤️‍👨", 5)).toBe("ab");
     expect(cleanLine("👩‍❤️‍👨", 20)).toBe("👩‍❤️‍👨");
+  });
+});
+
+describe("cleanMessage", () => {
+  it("keeps line breaks and removes hidden characters", () => {
+    expect(cleanMessage("Happy birthday\n\n\nLove you\u0000", 60)).toBe("Happy birthday\n\nLove you");
+  });
+
+  it("never cuts an emoji in half", () => {
+    expect(cleanMessage("ab👩‍❤️‍👨", 5)).toBe("ab");
   });
 });

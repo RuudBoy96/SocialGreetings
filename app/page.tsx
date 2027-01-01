@@ -1,4 +1,5 @@
 import { ChartColumn, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 
 import { CardShowcase } from "@/components/card-showcase";
 import { buttonVariants } from "@/components/ui/button";
@@ -42,12 +43,14 @@ export default async function HomePage() {
             All the love yous, pet names and kisses you have sent each other,
             turned into a printed greeting card and posted to their door.
           </p>
-          <a
-            href="#how-it-works"
-            className={buttonVariants({ size: "lg", className: "mt-9" })}
-          >
-            See how it works
-          </a>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/create" className={buttonVariants({ size: "lg" })}>
+              Make a card
+            </Link>
+            <a href="#how-it-works" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              See how it works
+            </a>
+          </div>
           <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
             Works with exports from WhatsApp, Messenger, Instagram, Telegram &amp; iMessage
           </p>
