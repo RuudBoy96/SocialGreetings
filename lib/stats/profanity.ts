@@ -1,0 +1,3 @@
+/** Kept off the suggestions, because the card may be opened in front of family. */
+export const PROFANITY =
+  /(?<!\p{L})(?:\p{L}*fuck\p{L}*|\p{L}*shit\p{L}*|\p{L}*cunt\p{L}*|\p{L}*wank\p{L}*|bitch\p{L}*|bastards?|bollocks|twats?|pricks?|dicks?|dickheads?|cocks?|cocksucker|pussy|pussies|tits?|titties|boobs?|boobies|arse\p{L}*|ass|asses|asshole\p{L}*|piss\p{L}*|slags?|sluts?\p{L}*|whores?|horny|sex|sexy|sexting|shag\p{L}*|blowjobs?|handjobs?|bj|orgasm\p{L}*|cum|cumming|porn\p{L}*|nudes?|naked|dildos?|vibrators?|boners?|nipples?|penis|vagina|willy|knob|bum|bellend|weed|cocaine|coke\s+head|ket|mdma)(?!\p{L})/iu;

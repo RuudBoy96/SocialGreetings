@@ -1,13 +1,17 @@
-FROM mcr.microsoft.com/playwright/python:v1.49.1-noble
-
+FROM node:22-slim AS build
 WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt gunicorn
-
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
+RUN npm run build
 
-ENV PORT=10000
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=10000
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+USER node
 EXPOSE 10000
-
-CMD gunicorn --bind 0.0.0.0:${PORT} --workers 1 --threads 8 --timeout 180 "app:app"
+CMD ["node", "server.js"]
