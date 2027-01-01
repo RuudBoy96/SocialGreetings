@@ -65,7 +65,7 @@ export function startingDesign(chat: ChatSummary, stats: ChatStats): CardDesign 
     theme: STARTING_THEME[chat.platform],
     front: "love-collage",
     collage: { density: "balanced", bubbles: fillCollage([], stats.loveThings, "balanced") },
-    insideStatsPage: false,
+    inside: null,
     recipient,
     recipientPerson,
     pill: DEFAULT_PILLS["love-collage"],

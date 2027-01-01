@@ -1,15 +1,19 @@
-import { type CardFront, EXTRA_STATS, type ExtraStat } from "@/lib/card/types";
+import { type CardFront, EXTRA_STATS, type ExtraStat, type InsidePrint } from "@/lib/card/types";
 
 /** Every price in the shop, in pence. Checkout must work out totals from here, never from the browser. */
 export const PRICES = {
-  /** Includes UK delivery. */
+  /** Includes UK delivery. The front is Love messages or Love stats. The inside left page is blank. */
   base: 799,
-  /** Each extra stat bubble. */
-  extraStat: 199,
-  /** The love stats on the inside left page, when the front is the collage. */
-  insideStatsPage: 249,
+  /** Printing the inside left page. The content is included in this one charge. */
+  insidePrint: 249,
   /** Express postage on top of the delivery already in the base price. */
   express: 299,
+};
+
+export const INSIDE_PRINT_NAMES: Record<InsidePrint, string> = {
+  "love-collage": "Love messages inside",
+  stats: "Love stats inside",
+  "extra-stats": "Extra stats inside",
 };
 
 export const PHYSICAL_UPGRADES = ["express", "heavy-stock", "coloured-envelope"] as const;
@@ -47,10 +51,10 @@ export const EXTRA_STAT_NAMES: Record<ExtraStat, string> = {
   "fastest-responder": "Fastest replier",
 };
 
-/** The choices that change the price. This is all that checkout needs to be sent. */
+/** The choices that change the price. Extra stats are chosen on the card, but they do not change the price. */
 export interface PricedOptions {
   front: CardFront;
-  insideStatsPage: boolean;
+  inside: InsidePrint | null;
   extras: ExtraStat[];
   express?: boolean;
 }
@@ -61,21 +65,14 @@ export interface PriceLine {
   pence: number;
 }
 
-/** The stats are already on the front of a stats card, so the page is only sold with the collage. */
-export const hasInsideStatsPage = ({ front, insideStatsPage }: Omit<PricedOptions, "extras">) =>
-  front === "love-collage" && insideStatsPage;
-
-/** The stats page fills the inside left page, so extra stat bubbles cannot go there too. */
-export const activeExtras = (options: PricedOptions): ExtraStat[] =>
-  hasInsideStatsPage(options) ? [] : EXTRA_STATS.filter((extra) => options.extras.includes(extra));
+/** Extra stat bubbles print only when the paid inside page is the extra stats. */
+export const activeExtras = (options: Pick<PricedOptions, "inside" | "extras">): ExtraStat[] =>
+  options.inside === "extra-stats" ? EXTRA_STATS.filter((extra) => options.extras.includes(extra)) : [];
 
 export function priceCard(options: PricedOptions): { lines: PriceLine[]; total: number } {
   const lines: PriceLine[] = [{ id: "base", name: "Card with UK delivery", pence: PRICES.base }];
-  if (hasInsideStatsPage(options)) {
-    lines.push({ id: "insideStatsPage", name: "Love Stats page inside", pence: PRICES.insideStatsPage });
-  }
-  for (const extra of activeExtras(options)) {
-    lines.push({ id: extra, name: EXTRA_STAT_NAMES[extra], pence: PRICES.extraStat });
+  if (options.inside) {
+    lines.push({ id: "inside", name: INSIDE_PRINT_NAMES[options.inside], pence: PRICES.insidePrint });
   }
   if (options.express) {
     lines.push({ id: "express", name: UPGRADE_NAMES.express, pence: PRICES.express });

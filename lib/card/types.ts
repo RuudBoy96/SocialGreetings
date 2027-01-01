@@ -12,6 +12,10 @@ export interface CardMessage {
 /** What the front of the card shows. */
 export type CardFront = "stats" | "love-collage";
 
+/** What a paid inside left page can show. */
+export const INSIDE_PRINTS = ["love-collage", "stats", "extra-stats"] as const;
+export type InsidePrint = (typeof INSIDE_PRINTS)[number];
+
 export interface CollageBubble {
   id: string;
   text: string;
@@ -28,8 +32,8 @@ export interface CardDesign {
   theme: ThemeId;
   front: CardFront;
   collage: { density: CollageDensity; bubbles: CollageBubble[] };
-  /** A paid extra: puts the four included stats inside when the front is the collage. */
-  insideStatsPage: boolean;
+  /** A paid extra. Null leaves the inside left page blank. */
+  inside: InsidePrint | null;
   recipient: string;
   /** Which person in the chat gets the card. Their bubbles are on the left. */
   recipientPerson: number;

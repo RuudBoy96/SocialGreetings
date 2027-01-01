@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { fillCollage } from "@/lib/card/collage";
 import { fitMessage } from "@/lib/card/message";
 import { cleanLine, cleanMessage } from "@/lib/card/text";
-import { CARD_LIMITS, type CardDesign, type CardFront, DEFAULT_PILLS, type ExtraStat } from "@/lib/card/types";
+import { CARD_LIMITS, type CardDesign, type CardFront, DEFAULT_PILLS, type ExtraStat, type InsidePrint } from "@/lib/card/types";
 import { EXTRA_STAT_NAMES, formatPrice, priceCard, PRICES } from "@/lib/pricing";
 import type { AnalysisOptions, ChatStats, DateRange } from "@/lib/stats/types";
 import { keepOfferedExtras, offeredExtras, splitList } from "@/lib/studio/setup";
 
 import { CollageEditor } from "./collage-editor";
-import { FIELD, FRONT_CHOICES, THEME_CHOICES } from "./options";
+import { FIELD, FRONT_CHOICES, INSIDE_CHOICES, THEME_CHOICES } from "./options";
 import { PhotoPicker } from "./photo-picker";
 
 const VIEWS: { value: CardView; label: string }[] = [
@@ -71,6 +71,7 @@ export function StudioEditor({
   const { lines, total } = priceCard(priced);
   const extras = offeredExtras(stats);
   const messageFits = fitMessage(design.message).fits;
+  const insideReady = design.inside !== "extra-stats" || keepOfferedExtras(design.extras, stats).length > 0;
 
   const changeFront = (front: CardFront) => {
     const isDefault = design.pill === DEFAULT_PILLS[design.front];
@@ -149,7 +150,7 @@ export function StudioEditor({
             <Choices legend="Style" options={THEME_CHOICES} value={design.theme} onChange={(theme) => change({ theme })} />
           </Section>
 
-          <div hidden={design.front !== "love-collage"}>
+          <div hidden={design.front !== "love-collage" && design.inside !== "love-collage"}>
             <Section title="Things you love">
               <CollageEditor
                 collage={design.collage}
@@ -279,39 +280,26 @@ export function StudioEditor({
           </Section>
 
           <Section title="Inside left page">
-            {design.front === "stats" ? (
-              <p className="text-sm text-muted-foreground">Your love stats are already on the front, at no extra cost.</p>
-            ) : (
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary">
-                <input
-                  type="checkbox"
-                  checked={design.insideStatsPage}
-                  onChange={({ target }) => {
-                    change({ insideStatsPage: target.checked });
-                    setView("inside");
-                  }}
-                  className="mt-1 size-4 accent-primary"
-                />
-                <span className="grid gap-1">
-                  <span className="font-semibold">
-                    Add your Love Stats page inside (left panel) —{" "}
-                    <span className="whitespace-nowrap">+{formatPrice(PRICES.insideStatsPage)}</span>
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    Messages together, the first “I love you”, the love stats, favourite emoji and the longest streak.
-                  </span>
-                </span>
-              </label>
-            )}
-            {design.front === "love-collage" && design.insideStatsPage ? (
-              <p className="text-sm text-muted-foreground">
-                Extra stat bubbles cannot go on the same page as the Love Stats page.
-              </p>
-            ) : extras.length === 0 ? (
-              <p className="text-sm text-muted-foreground">This chat does not have enough for the extra stats.</p>
-            ) : (
+            <p className="text-sm text-muted-foreground">
+              The front is included. Printing the inside left page is {formatPrice(PRICES.insidePrint)}, whichever front you chose.
+              Your message stays on the inside right page.
+            </p>
+            <Choices
+              legend="What should the inside left page show?"
+              options={INSIDE_CHOICES.filter((choice) => choice.value !== "extra-stats" || extras.length > 0)}
+              value={design.inside ?? "none"}
+              onChange={(value) => {
+                const inside: InsidePrint | null = value === "none" ? null : value;
+                change({
+                  inside,
+                  extras: inside === "extra-stats" && design.extras.length === 0 ? extras : design.extras,
+                });
+                setView("inside");
+              }}
+            />
+            {design.inside === "extra-stats" && (
               <fieldset className="grid gap-2">
-                <legend className="text-sm font-semibold">Extra stat bubbles, {formatPrice(PRICES.extraStat)} each</legend>
+                <legend className="text-sm font-semibold">Extra stats on that page</legend>
                 {extras.map((extra) => (
                   <label key={extra} className="flex h-11 cursor-pointer items-center gap-3 rounded-xl border px-3">
                     <input
@@ -324,6 +312,11 @@ export function StudioEditor({
                   </label>
                 ))}
               </fieldset>
+            )}
+            {design.inside === "extra-stats" && !insideReady && (
+              <p role="status" className="text-sm">
+                Choose at least one extra stat for the inside page.
+              </p>
             )}
           </Section>
 
@@ -340,7 +333,7 @@ export function StudioEditor({
                 <dd>{formatPrice(total)}</dd>
               </div>
             </dl>
-            <Button type="button" disabled={!messageFits} onClick={() => onCheckout(priced)}>
+            <Button type="button" disabled={!messageFits || !insideReady} onClick={() => onCheckout(priced)}>
               Continue to checkout
             </Button>
           </Section>
@@ -354,7 +347,7 @@ export function StudioEditor({
             <p aria-live="polite" className="text-lg font-semibold">
               {formatPrice(total)}
             </p>
-            <Button type="button" size="sm" disabled={!messageFits} onClick={() => onCheckout(priced)}>
+            <Button type="button" size="sm" disabled={!messageFits || !insideReady} onClick={() => onCheckout(priced)}>
               Checkout
             </Button>
           </div>

@@ -16,7 +16,7 @@ async function paidOrder(id: string, overrides: Partial<Order> = {}): Promise<Or
     status: "paid",
     artworkId: await saveArtwork(jpeg, "print"),
     keepsakeId: await saveArtwork(pdf, "keepsake"),
-    options: { front: "stats", insideStatsPage: false, extras: [] },
+    options: { front: "stats", inside: null, extras: [] },
     lines: [{ id: "base", name: "Card with UK delivery", pence: 799 }],
     total: 799,
     address: {
@@ -81,7 +81,7 @@ describe("fulfilment", () => {
 
   it("refuses an upgrade the active printer cannot make", async () => {
     process.env.FULFILLMENT_PROVIDER = "prodigi";
-    const order = await paidOrder("4".repeat(32), { options: { front: "stats", insideStatsPage: false, extras: [], express: false } });
+    const order = await paidOrder("4".repeat(32), { options: { front: "stats", inside: null, extras: [], express: false } });
     expect(unsupportedUpgrade({ ...order, options: { ...order.options, express: true } }, "papello")).toMatch(/Express/);
   });
 

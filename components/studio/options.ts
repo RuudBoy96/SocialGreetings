@@ -1,10 +1,17 @@
 import type { Choice } from "@/components/choices";
-import type { CardFront, CollageDensity } from "@/lib/card/types";
+import type { CardFront, CollageDensity, InsidePrint } from "@/lib/card/types";
 import { type ThemeId, THEMES } from "@/lib/themes";
 
 export const FRONT_CHOICES: Choice<CardFront>[] = [
   { value: "love-collage", label: "Love messages" },
   { value: "stats", label: "Love stats" },
+];
+
+export const INSIDE_CHOICES: Choice<InsidePrint | "none">[] = [
+  { value: "none", label: "Leave blank" },
+  { value: "love-collage", label: "Love messages" },
+  { value: "stats", label: "Love stats" },
+  { value: "extra-stats", label: "Extra stats" },
 ];
 
 export const THEME_CHOICES: Choice<ThemeId>[] = THEMES.map(({ id, name, sent }) => ({

@@ -6,7 +6,7 @@ import { fitMessage, MESSAGE_AREA, MESSAGE_GAP, MESSAGE_LINE_HEIGHT } from "@/li
 import { type CardDesign, PANEL_WIDTH } from "@/lib/card/types";
 import type { PanelSide } from "@/lib/print/formats";
 import type { ChatStats } from "@/lib/stats/types";
-import { activeExtras, hasInsideStatsPage } from "@/lib/pricing";
+import { activeExtras } from "@/lib/pricing";
 import { type CardTheme, getTheme } from "@/lib/themes";
 
 import { Avatar, ChatBubbles, ChatHeader } from "./chat-screen";
@@ -99,16 +99,24 @@ function FrontPanel({ design, stats, bleed, animate }: PanelContentProps) {
 
 function InsideLeftPanel({ design, stats, bleed }: PanelContentProps) {
   const theme = getTheme(design.theme);
-  const isStatsPage = hasInsideStatsPage(design);
   const bubbles = activeExtras(design).map((extra) => extraBubble(stats, extra)).filter((bubble) => bubble !== null);
-  if (!isStatsPage && bubbles.length === 0) return null;
+  if (!design.inside || (design.inside === "extra-stats" && bubbles.length === 0)) return null;
   return (
     <>
       <Wallpaper theme={theme} />
+      {design.inside === "love-collage" && <ChatHeader theme={theme} name={design.recipient} photo={design.photo} bleed={bleed} />}
       <div style={{ ...chatArea(bleed), paddingTop: 16 + bleed.top }}>
-        {isStatsPage && <Pill theme={theme}>Our Love Stats</Pill>}
-        {isStatsPage ? (
+        {design.inside === "stats" && <Pill theme={theme}>Our Love Stats</Pill>}
+        {design.inside === "love-collage" && <Pill theme={theme}>Things We Love</Pill>}
+        {design.inside === "stats" ? (
           <StatsPanel theme={theme} stats={stats} animate={false} />
+        ) : design.inside === "love-collage" ? (
+          <LoveCollageFront
+            theme={theme}
+            {...design.collage}
+            recipientPerson={design.recipientPerson}
+            animate={false}
+          />
         ) : (
           <ChatBubbles
             theme={theme}

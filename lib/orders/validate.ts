@@ -1,4 +1,4 @@
-import { EXTRA_STATS, type CardFront, type ExtraStat } from "@/lib/card/types";
+import { EXTRA_STATS, INSIDE_PRINTS, type CardFront, type ExtraStat, type InsidePrint } from "@/lib/card/types";
 import {
   PHYSICAL_UPGRADES,
   PRINT_PROVIDERS,
@@ -55,6 +55,10 @@ export function readCheckout(body: unknown): CheckoutInput | string {
   const extras = Array.isArray(options.extras)
     ? options.extras.filter((extra): extra is ExtraStat => EXTRA_STATS.includes(extra as ExtraStat))
     : [];
+  const inside = options.inside;
+  if (inside !== null && inside !== undefined && !INSIDE_PRINTS.includes(inside as InsidePrint)) {
+    return "Choose what to print inside the card.";
+  }
   const upgrades = Array.isArray(input.upgrades)
     ? input.upgrades.filter((upgrade): upgrade is PhysicalUpgrade =>
         PHYSICAL_UPGRADES.includes(upgrade as PhysicalUpgrade),
@@ -94,7 +98,7 @@ export function readCheckout(body: unknown): CheckoutInput | string {
     email,
     options: {
       front: front as CardFront,
-      insideStatsPage: options.insideStatsPage === true,
+      inside: INSIDE_PRINTS.includes(inside as InsidePrint) ? (inside as InsidePrint) : null,
       extras,
       express: upgrades.includes("express"),
     },

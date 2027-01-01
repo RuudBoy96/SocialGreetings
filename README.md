@@ -7,8 +7,8 @@ The app is being rebuilt from Flask to Next.js in milestones. So far it has the 
 and page shell, the code that reads chats and works out the card stats, the card designs with a 3D
 preview, and the 300 DPI print export. `/create` is the card studio. A customer can open their own
 chat export or a sample, choose the two people, leave words or dates out, edit the message, and add
-extra stats. The chat is read in the browser. Checkout recalculates the price on the server and, until
-Stripe is configured, takes a mock payment. Printing is not built. The old Flask app is in the git history.
+a printed inside page. The chat is read in the browser. Checkout recalculates the price on the server and, until
+Stripe is configured, takes a mock payment. The old Flask app is in the git history.
 
 ## Run it locally
 
@@ -61,7 +61,7 @@ opens the file, keeps the messages to itself and gives the page only a summary a
 | Messenger | `.json` or `.zip`, including the separate encrypted chat download |
 | Instagram | `.json` or `.zip` |
 | Telegram | `result.json` |
-| iMessage | `.txt` from a desktop export tool such as imessage-exporter |
+| iMessage | `.txt` from TextPort, or from a desktop export tool such as imessage-exporter |
 
 Limits are 50MB of text, 20 files at a time and 500MB for a zip. Photos in a zip are skipped. Zips that
 contain other zips, programs or symbolic links are refused.
@@ -86,8 +86,8 @@ A card front shows either love stats or a collage of things the couple love.
 - The stats front, and the inside left page, show messages together, the first “I love you”, the four love
   stats, the top emoji from affectionate messages, and the longest streak. Those numbers are counted in the
   worker.
-- With the collage front, the love stats can go on the inside left page for an extra charge. That page then
-  has no room for extra stat bubbles, so `lib/pricing.ts` does not charge for them.
+- The inside left page is blank unless the customer pays to print it. It can show love messages, love stats,
+  or extra stats, with either front. `lib/pricing.ts` charges once for that page, not for each stat.
 
 The header photo is opened, checked and cropped in the browser by `lib/card/photo.ts`.
 

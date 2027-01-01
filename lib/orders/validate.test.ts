@@ -6,7 +6,7 @@ const valid = {
   consent: true,
   artworkId: "art1",
   keepsakeId: "keep1",
-  options: { front: "stats", insideStatsPage: false, extras: ["golden-hour"] },
+  options: { front: "stats", inside: null, extras: ["golden-hour"] },
   upgrades: ["express"],
   address: {
     name: "Josh",
@@ -23,10 +23,14 @@ describe("readCheckout", () => {
     const order = readCheckout({ ...valid, total: 1 });
     expect(order).toMatchObject({
       artworkId: "art1",
-      options: { front: "stats", extras: ["golden-hour"], express: true },
+      options: { front: "stats", inside: null, extras: ["golden-hour"], express: true },
       address: { postcode: "LS1 1AA", country: "GB" },
       email: "josh@example.com",
     });
+  });
+
+  it("refuses an inside page that is not one of the choices", () => {
+    expect(readCheckout({ ...valid, options: { ...valid.options, inside: "photo" } })).toMatch(/inside/);
   });
 
   it("refuses checkout without an email address", () => {

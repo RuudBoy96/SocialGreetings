@@ -10,7 +10,7 @@ const order = (id: string): Order => ({
   status: "awaiting-payment",
   artworkId: "a".repeat(32),
   keepsakeId: "b".repeat(32),
-  options: { front: "stats", insideStatsPage: false, extras: [] },
+  options: { front: "stats", inside: null, extras: [] },
   lines: [{ id: "base", name: "Card with UK delivery", pence: 799 }],
   total: 799,
   address: {

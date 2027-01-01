@@ -4,27 +4,28 @@ import { EXTRA_STATS } from "@/lib/card/types";
 
 import { formatPrice, priceCard } from "./pricing";
 
-const card = { front: "love-collage", insideStatsPage: false, extras: [] } as const;
+const card = { front: "love-collage" as const, inside: null, extras: [] };
 
 describe("priceCard", () => {
-  it("charges for the stats page only with the collage front", () => {
-    expect(priceCard({ ...card, extras: [] }).total).toBe(799);
-    expect(priceCard({ ...card, extras: [], insideStatsPage: true }).total).toBe(1048);
-    expect(priceCard({ front: "stats", extras: [], insideStatsPage: true }).total).toBe(799);
+  it("charges the base price for either front, with the inside left blank", () => {
+    expect(priceCard(card).total).toBe(799);
+    expect(priceCard({ ...card, front: "stats" }).total).toBe(799);
   });
 
-  it("charges once for each extra stat", () => {
-    expect(priceCard({ ...card, extras: ["word-cloud", "word-cloud", "golden-hour"] }).total).toBe(799 + 2 * 199);
+  it("does not charge extra for each stat", () => {
+    expect(priceCard({ ...card, extras: ["word-cloud", "golden-hour"] }).total).toBe(799);
   });
 
-  it("does not charge for extra stats that the stats page leaves no room for", () => {
-    const { lines, total } = priceCard({ front: "love-collage", insideStatsPage: true, extras: [...EXTRA_STATS] });
-    expect(lines.map(({ id }) => id)).toEqual(["base", "insideStatsPage"]);
+  it("charges once to print the inside, including with a stats front", () => {
+    expect(priceCard({ ...card, inside: "stats" }).total).toBe(1048);
+    expect(priceCard({ front: "stats", inside: "love-collage", extras: [] }).total).toBe(1048);
+    const { lines, total } = priceCard({ front: "stats", inside: "extra-stats", extras: [...EXTRA_STATS] });
+    expect(lines.map(({ id }) => id)).toEqual(["base", "inside"]);
     expect(formatPrice(total)).toBe("£10.48");
   });
 
   it("adds express delivery only when it is chosen", () => {
-    expect(priceCard({ ...card, extras: [], express: true }).total).toBe(799 + 299);
-    expect(priceCard({ ...card, extras: [] }).total).toBe(799);
+    expect(priceCard({ ...card, express: true }).total).toBe(799 + 299);
+    expect(priceCard(card).total).toBe(799);
   });
 });

@@ -25,8 +25,7 @@ const steps = [
 ];
 
 const extras = [
-  { name: "Each extra stat", price: PRICES.extraStat },
-  { name: "Love Stats page inside, with the Love messages front", price: PRICES.insideStatsPage },
+  { name: "Print the inside left page", price: PRICES.insidePrint },
   { name: "Express delivery", price: PRICES.express },
 ];
 
@@ -113,7 +112,7 @@ export default async function HomePage() {
             <p className="mt-2 font-serif text-4xl font-medium text-primary">{fromPrice}</p>
             <ul className="mt-5 grid gap-2 text-sm leading-relaxed">
               <li>A 7 × 5 inch card on heavy art card</li>
-              <li>Your choice of front, message and style</li>
+              <li>Love messages or Love stats on the front, plus your message</li>
               <li>UK delivery to their door</li>
               <li>A PDF keepsake after payment</li>
             </ul>

@@ -60,7 +60,7 @@ export function CheckoutPanel({
   }, []);
   const options = {
     front: design.front,
-    insideStatsPage: design.insideStatsPage,
+    inside: design.inside,
     extras: keepOfferedExtras(design.extras, stats),
     express: upgrades.includes("express"),
   };
@@ -90,7 +90,7 @@ export function CheckoutPanel({
           upgrades,
           options: {
             front: design.front,
-            insideStatsPage: design.insideStatsPage,
+            inside: design.inside,
             extras: options.extras,
           },
           email: data.get("email"),
