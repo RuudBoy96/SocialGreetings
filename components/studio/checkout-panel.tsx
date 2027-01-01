@@ -40,6 +40,7 @@ export function CheckoutPanel({
   const [upgrades, setUpgrades] = useState<PhysicalUpgrade[]>([]);
   const [offered, setOffered] = useState<{ id: PhysicalUpgrade; name: string; pence: number | null }[]>([]);
   const [mockPayment, setMockPayment] = useState(true);
+  const [blocked, setBlocked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,9 +50,11 @@ export function CheckoutPanel({
         const body = (await response.json()) as {
           upgrades?: { id: PhysicalUpgrade; name: string; pence: number | null }[];
           mockPayment?: boolean;
+          blocked?: string | null;
         };
         setOffered(body.upgrades ?? []);
         setMockPayment(body.mockPayment !== false);
+        setBlocked(body.blocked ?? null);
       })
       .catch(() => setError("Checkout options could not be loaded."));
   }, []);
@@ -218,6 +221,12 @@ export function CheckoutPanel({
         </span>
       </label>
 
+      {blocked && (
+        <p role="status" className="rounded-xl border px-4 py-3 text-sm">
+          {blocked}
+        </p>
+      )}
+
       {error && (
         <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm">
           {error}
@@ -228,7 +237,7 @@ export function CheckoutPanel({
         <Button type="button" variant="outline" disabled={busy} onClick={onBack}>
           Back to the card
         </Button>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || Boolean(blocked)}>
           {busy ? "Preparing your card…" : mockPayment ? "Pay with a mock payment" : "Pay"}
         </Button>
       </div>

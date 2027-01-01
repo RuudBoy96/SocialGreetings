@@ -20,6 +20,6 @@ export async function POST(request: Request) {
     const code = error instanceof Error ? error.message : "";
     if (code === "type") return NextResponse.json({ error: "The card image was not the expected file type." }, { status: 400 });
     if (code === "size") return NextResponse.json({ error: "The card image is too large." }, { status: 400 });
-    return NextResponse.json({ error: "The card image could not be saved." }, { status: 500 });
+    return NextResponse.json({ error: "The card image could not be saved. Card storage may not be configured." }, { status: 500 });
   }
 }
