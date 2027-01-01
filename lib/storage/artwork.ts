@@ -1,10 +1,10 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { get, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 
-import { getS3, putS3, s3Configured } from "./s3";
+import { deleteS3, getS3, putS3, s3Configured } from "./s3";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const memory = new Map<string, { bytes: Uint8Array; type: string }>();
@@ -87,14 +87,25 @@ async function readRemote(id: string): Promise<{ bytes: Uint8Array; type: string
 
 export async function readArtwork(id: string): Promise<{ bytes: Uint8Array; type: string } | null> {
   if (!/^[a-f0-9]{32}$/.test(id)) return null;
-  const cached = memory.get(id);
-  if (cached) return cached;
   try {
     const bytes = new Uint8Array(await readFile(path.join(folder(), id)));
     const type = isPdf(bytes) ? "application/pdf" : "image/jpeg";
     memory.set(id, { bytes, type });
     return { bytes, type };
   } catch {
-    return readRemote(id);
+    const remote = await readRemote(id);
+    if (remote) return remote;
+    memory.delete(id);
+    return null;
+  }
+}
+
+export async function deleteArtwork(id: string): Promise<void> {
+  if (!/^[a-f0-9]{32}$/.test(id)) return;
+  memory.delete(id);
+  await unlink(path.join(folder(), id)).catch(() => undefined);
+  if (s3Configured()) await deleteS3(`artwork/${id}`);
+  else if (process.env.BLOB_READ_WRITE_TOKEN) {
+    await del(`artwork/${id}`, { token: process.env.BLOB_READ_WRITE_TOKEN });
   }
 }

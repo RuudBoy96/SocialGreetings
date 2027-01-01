@@ -93,6 +93,7 @@ export function CheckoutPanel({
             insideStatsPage: design.insideStatsPage,
             extras: options.extras,
           },
+          email: data.get("email"),
           address: {
             name: data.get("name"),
             line1: data.get("line1"),
@@ -146,7 +147,8 @@ export function CheckoutPanel({
         <h2 className="font-serif text-2xl font-medium">Checkout</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           The finished card picture is sent for printing. Your chat file stays on this device. The delivery
-          address goes to the payment provider and the print partner.
+          address goes to the payment provider and the print partner. Your email is used for the order
+          confirmation.
         </p>
       </div>
 
@@ -178,6 +180,10 @@ export function CheckoutPanel({
 
       <fieldset className="grid gap-3 rounded-2xl border bg-card p-5">
         <legend className="font-serif text-xl font-medium">UK delivery address</legend>
+        <label className="grid gap-2 text-sm font-semibold">
+          Email
+          <input className={FIELD} name="email" type="email" autoComplete="email" required />
+        </label>
         <label className="grid gap-2 text-sm font-semibold">
           Name
           <input className={FIELD} name="name" autoComplete="name" required />
@@ -216,8 +222,8 @@ export function CheckoutPanel({
       <label className="flex items-start gap-3 text-sm">
         <input className="mt-1 size-4 accent-primary" type="checkbox" name="consent" required />
         <span>
-          I agree that the card picture may be sent to the print partner, and the delivery address may be
-          sent to the payment provider and the print partner.
+          I agree that the card picture may be sent to the print partner, and the delivery address and email
+          may be sent to the payment provider and the print partner.
         </span>
       </label>
 

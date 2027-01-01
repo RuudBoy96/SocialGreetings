@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
+import { fulfillOrder } from "@/lib/fulfillment/fulfill";
 import { markPaid, readOrder } from "@/lib/orders/store";
 
 export async function POST(request: Request) {
@@ -25,7 +26,8 @@ export async function POST(request: Request) {
     if (orderId && session.payment_status === "paid") {
       const order = await readOrder(orderId);
       if (order && (!order.stripeSessionId || order.stripeSessionId === session.id)) {
-        await markPaid(orderId, session.id);
+        await markPaid(orderId, session.id, session.customer_details?.email ?? undefined);
+        await fulfillOrder(orderId);
       }
     }
   }

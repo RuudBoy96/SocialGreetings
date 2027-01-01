@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
+import { printingBlockedReason } from "@/lib/fulfillment/providers";
 import { checkoutBlockedReason, saveOrder } from "@/lib/orders/store";
 import { readCheckout } from "@/lib/orders/validate";
 import { priceCard } from "@/lib/pricing";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   if (!allowRequest(clientKey(request, "checkout"), 10, 10 * 60 * 1000)) {
     return NextResponse.json({ error: "Please wait a few minutes before trying checkout again." }, { status: 429 });
   }
-  const blocked = checkoutBlockedReason();
+  const blocked = checkoutBlockedReason() ?? printingBlockedReason();
   if (blocked) return NextResponse.json({ error: blocked }, { status: 503 });
 
   const parsed = readCheckout(await request.json().catch(() => null));
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
     lines: priced.lines,
     total: priced.total,
     address: parsed.address,
+    email: parsed.email,
+    printKey: randomBytes(16).toString("hex"),
     createdAt: new Date().toISOString(),
   };
   await saveOrder(order);
@@ -66,6 +69,7 @@ export async function POST(request: Request) {
       },
     })),
     metadata: { orderId: order.id },
+    customer_email: order.email,
   });
   await saveOrder({ ...order, stripeSessionId: session.id });
   if (!session.url) return NextResponse.json({ error: "Checkout could not be started." }, { status: 502 });

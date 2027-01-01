@@ -27,7 +27,7 @@ function objectUrl(key: string) {
   return { ...current, url: `${current.origin}${path}`, path };
 }
 
-function signedHeaders(method: "GET" | "PUT", key: string, body: Uint8Array, contentType?: string) {
+function signedHeaders(method: "GET" | "PUT" | "DELETE", key: string, body: Uint8Array, contentType?: string) {
   const target = objectUrl(key);
   if (!target) return null;
   const now = new Date();
@@ -65,4 +65,11 @@ export async function getS3(key: string): Promise<Uint8Array | null> {
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("S3 download failed.");
   return new Uint8Array(await response.arrayBuffer());
+}
+
+export async function deleteS3(key: string): Promise<void> {
+  const signed = signedHeaders("DELETE", key, new Uint8Array());
+  if (!signed) return;
+  const response = await fetch(signed.url, { method: "DELETE", headers: signed.headers });
+  if (!response.ok && response.status !== 404) throw new Error("S3 delete failed.");
 }

@@ -15,6 +15,7 @@ const valid = {
     postcode: "ls1 1aa",
     country: "GB",
   },
+  email: "Josh@Example.com",
 };
 
 describe("readCheckout", () => {
@@ -24,7 +25,12 @@ describe("readCheckout", () => {
       artworkId: "art1",
       options: { front: "stats", extras: ["golden-hour"], express: true },
       address: { postcode: "LS1 1AA", country: "GB" },
+      email: "josh@example.com",
     });
+  });
+
+  it("refuses checkout without an email address", () => {
+    expect(readCheckout({ ...valid, email: "not-an-email" })).toMatch(/email/);
   });
 
   it("refuses an upgrade that is not on sale", () => {

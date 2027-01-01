@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { fulfillOrder } from "@/lib/fulfillment/fulfill";
 import { markPaid, readOrder } from "@/lib/orders/store";
 import { artworkTokenMatches, signArtwork } from "@/lib/storage/artwork";
 
@@ -16,11 +17,12 @@ export async function POST(request: Request) {
   }
   const order = await readOrder(orderId);
   if (!order) return NextResponse.json({ error: "This order could not be found." }, { status: 404 });
-  const paid = await markPaid(orderId);
+  await markPaid(orderId);
+  const printed = await fulfillOrder(orderId);
   return NextResponse.json({
     orderId,
     token: signArtwork(orderId),
-    status: paid?.status ?? "paid",
+    status: printed?.status ?? "paid",
     total: order.total,
   });
 }

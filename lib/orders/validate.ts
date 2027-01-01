@@ -1,6 +1,7 @@
 import { EXTRA_STATS, type CardFront, type ExtraStat } from "@/lib/card/types";
 import {
   PHYSICAL_UPGRADES,
+  PRINT_PROVIDERS,
   PROVIDER_UPGRADES,
   type PhysicalUpgrade,
   type PricedOptions,
@@ -23,6 +24,7 @@ export interface CheckoutInput {
   options: PricedOptions;
   upgrades: PhysicalUpgrade[];
   address: DeliveryAddress;
+  email: string;
 }
 
 const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i;
@@ -31,8 +33,11 @@ const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 export function activeProvider(): PrintProvider {
-  return process.env.FULFILLMENT_PROVIDER === "prodigi" ? "prodigi" : "mock";
+  const value = process.env.FULFILLMENT_PROVIDER;
+  return PRINT_PROVIDERS.includes(value as PrintProvider) ? (value as PrintProvider) : "mock";
 }
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function readCheckout(body: unknown): CheckoutInput | string {
   if (!body || typeof body !== "object") return "The order could not be read.";
@@ -78,11 +83,15 @@ export function readCheckout(body: unknown): CheckoutInput | string {
   }
   if (address.country && address.country !== "GB") return "Delivery is to UK addresses only.";
 
+  const email = text(input.email, 120).toLowerCase();
+  if (!EMAIL.test(email)) return "Add an email address for the order confirmation.";
+
   return {
     artworkId,
     keepsakeId,
     upgrades,
     address: delivery,
+    email,
     options: {
       front: front as CardFront,
       insideStatsPage: options.insideStatsPage === true,

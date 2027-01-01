@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { readOrder } from "@/lib/orders/store";
+import { paymentConfirmed, readOrder } from "@/lib/orders/store";
 import { artworkTokenMatches } from "@/lib/storage/artwork";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -16,6 +16,6 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     status: order.status,
     total: order.total,
     lines: order.lines,
-    keepsakeId: order.status === "paid" ? order.keepsakeId : null,
+    keepsakeId: paymentConfirmed(order.status) ? order.keepsakeId : null,
   });
 }

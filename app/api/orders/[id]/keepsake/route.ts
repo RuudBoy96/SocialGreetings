@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { readOrder } from "@/lib/orders/store";
+import { paymentConfirmed, readOrder } from "@/lib/orders/store";
 import { artworkTokenMatches, readArtwork } from "@/lib/storage/artwork";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -10,7 +10,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     return NextResponse.json({ error: "This order could not be confirmed." }, { status: 403 });
   }
   const order = await readOrder(id);
-  if (!order || order.status !== "paid") {
+  if (!order || !paymentConfirmed(order.status)) {
     return NextResponse.json({ error: "The keepsake is available after payment." }, { status: 402 });
   }
   const file = await readArtwork(order.keepsakeId);

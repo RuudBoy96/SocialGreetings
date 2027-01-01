@@ -28,12 +28,16 @@ export const UPGRADE_PRICES: Record<PhysicalUpgrade, number | null> = {
   "coloured-envelope": null,
 };
 
-export type PrintProvider = "mock" | "prodigi";
+export const PRINT_PROVIDERS = ["mock", "prodigi", "printful", "papello", "stannp"] as const;
+export type PrintProvider = (typeof PRINT_PROVIDERS)[number];
 
-/** Prodigi has no heavier stock or coloured envelope for this card. */
+/** Prodigi has no heavier stock or coloured envelope for this card. The other partners are not connected yet. */
 export const PROVIDER_UPGRADES: Record<PrintProvider, readonly PhysicalUpgrade[]> = {
   mock: PHYSICAL_UPGRADES,
   prodigi: ["express"],
+  printful: [],
+  papello: [],
+  stannp: [],
 };
 
 export const EXTRA_STAT_NAMES: Record<ExtraStat, string> = {
