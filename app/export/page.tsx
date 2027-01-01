@@ -48,8 +48,9 @@ const guides = [
   {
     name: "iMessage",
     steps: [
-      "iMessage has no export of its own. Use a trusted exporter on your own Mac or PC.",
-      "Export the conversation as a plain .txt file.",
+      "iMessage has no export of its own.",
+      "On an iPhone, TextPort can import the chat from Messages and save it as a text file. Set your name first, so your own messages are not labelled outgoing. Choose Text, not PDF or a spreadsheet. Importing from Messages keeps the chat on the phone. The iPhone app needs iOS 26.4 or later, and a subscription to export.",
+      "On a Mac or PC, imessage-exporter saves the conversation as a plain .txt file.",
       "Open that .txt file on the card page.",
     ],
   },

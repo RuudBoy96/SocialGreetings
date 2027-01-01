@@ -231,6 +231,21 @@ Me
     ]);
   });
 
+  it("reads the one-line text file TextPort publishes", () => {
+    const text = `[2026-03-03 18:02] Jordan (+1 555-010-0142): Can you take her Saturday?
+[2026-03-03 18:15] Sam: I work until 2. I can get her at 3
+[2026-03-03 18:16] Jordan (+1 555-010-0142): Fine. Don't be late again
+[2026-03-03 18:16] Jordan (+1 555-010-0142): [Attached: IMG_4471.jpeg]
+`;
+    const chat = parseOne("Messages_Sam_export.txt", text);
+    expect(chat.platform).toBe("imessage");
+    expect(rows(chat)).toEqual([
+      ["2026-03-03T18:02:00", "Jordan", "Can you take her Saturday?"],
+      ["2026-03-03T18:15:00", "Sam", "I work until 2. I can get her at 3"],
+      ["2026-03-03T18:16:00", "Jordan", "Fine. Don't be late again"],
+    ]);
+  });
+
   it("uses the hint for the layout it shares with WhatsApp", () => {
     const line = "[1/15/24, 9:30:12 AM] Alice: hi";
     expect(parseOne("a.txt", line, { platform: "imessage" }).platform).toBe("imessage");
