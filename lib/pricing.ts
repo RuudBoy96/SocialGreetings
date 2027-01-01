@@ -8,6 +8,32 @@ export const PRICES = {
   extraStat: 199,
   /** The love stats on the inside left page, when the front is the collage. */
   insideStatsPage: 249,
+  /** Express postage on top of the delivery already in the base price. */
+  express: 299,
+};
+
+export const PHYSICAL_UPGRADES = ["express", "heavy-stock", "coloured-envelope"] as const;
+export type PhysicalUpgrade = (typeof PHYSICAL_UPGRADES)[number];
+
+export const UPGRADE_NAMES: Record<PhysicalUpgrade, string> = {
+  express: "Express delivery",
+  "heavy-stock": "Heavier card",
+  "coloured-envelope": "Coloured envelope",
+};
+
+/** Null means the upgrade can be shown, but it is not on sale until a price is set. */
+export const UPGRADE_PRICES: Record<PhysicalUpgrade, number | null> = {
+  express: PRICES.express,
+  "heavy-stock": null,
+  "coloured-envelope": null,
+};
+
+export type PrintProvider = "mock" | "prodigi";
+
+/** Prodigi has no heavier stock or coloured envelope for this card. */
+export const PROVIDER_UPGRADES: Record<PrintProvider, readonly PhysicalUpgrade[]> = {
+  mock: PHYSICAL_UPGRADES,
+  prodigi: ["express"],
 };
 
 export const EXTRA_STAT_NAMES: Record<ExtraStat, string> = {
@@ -22,6 +48,7 @@ export interface PricedOptions {
   front: CardFront;
   insideStatsPage: boolean;
   extras: ExtraStat[];
+  express?: boolean;
 }
 
 export interface PriceLine {
@@ -45,6 +72,9 @@ export function priceCard(options: PricedOptions): { lines: PriceLine[]; total: 
   }
   for (const extra of activeExtras(options)) {
     lines.push({ id: extra, name: EXTRA_STAT_NAMES[extra], pence: PRICES.extraStat });
+  }
+  if (options.express) {
+    lines.push({ id: "express", name: UPGRADE_NAMES.express, pence: PRICES.express });
   }
   return { lines, total: lines.reduce((sum, { pence }) => sum + pence, 0) };
 }

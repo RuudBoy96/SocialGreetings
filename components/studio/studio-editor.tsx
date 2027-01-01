@@ -45,6 +45,7 @@ export function StudioEditor({
   updateError,
   onApply,
   onStartOver,
+  onCheckout,
 }: {
   stats: ChatStats;
   initial: CardDesign;
@@ -53,6 +54,7 @@ export function StudioEditor({
   updateError: string | null;
   onApply: (options: AnalysisOptions) => Promise<ChatStats | null>;
   onStartOver: () => void;
+  onCheckout: (design: CardDesign) => void;
 }) {
   const [design, setDesign] = useState(initial);
   const [view, setView] = useState<CardView>("front");
@@ -331,6 +333,9 @@ export function StudioEditor({
                 <dd>{formatPrice(total)}</dd>
               </div>
             </dl>
+            <Button type="button" disabled={!messageFits} onClick={() => onCheckout(priced)}>
+              Continue to checkout
+            </Button>
           </Section>
         </div>
       </div>
@@ -338,9 +343,14 @@ export function StudioEditor({
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-5 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">Total</p>
-          <p aria-live="polite" className="text-lg font-semibold">
-            {formatPrice(total)}
-          </p>
+          <div className="flex items-center gap-3">
+            <p aria-live="polite" className="text-lg font-semibold">
+              {formatPrice(total)}
+            </p>
+            <Button type="button" size="sm" disabled={!messageFits} onClick={() => onCheckout(priced)}>
+              Checkout
+            </Button>
+          </div>
         </div>
       </div>
     </div>

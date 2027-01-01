@@ -11,6 +11,7 @@ import type { SamplePlatform } from "@/lib/samples";
 import type { AnalysisOptions, ChatStats, Person } from "@/lib/stats/types";
 import { startingDesign } from "@/lib/studio/setup";
 
+import { CheckoutPanel } from "./checkout-panel";
 import { ChatPickStep, DateOrderStep, PeopleStep } from "./setup-steps";
 import { StudioEditor } from "./studio-editor";
 import { UploadPanel } from "./upload-panel";
@@ -34,6 +35,7 @@ export function Studio() {
   const [ready, setReady] = useState<Ready | null>(null);
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [checkoutDesign, setCheckoutDesign] = useState<CardDesign | null>(null);
 
   const freshClient = () => {
     client.current?.dispose();
@@ -160,7 +162,12 @@ export function Studio() {
     setChats(null);
     setError(null);
     setUpdateError(null);
+    setCheckoutDesign(null);
   };
+
+  if (ready && checkoutDesign) {
+    return <CheckoutPanel design={checkoutDesign} stats={ready.stats} onBack={() => setCheckoutDesign(null)} />;
+  }
 
   if (ready) {
     return (
@@ -173,6 +180,10 @@ export function Studio() {
         updateError={updateError}
         onApply={onApply}
         onStartOver={startOver}
+        onCheckout={(design) => {
+          setReady((current) => (current ? { ...current, design } : current));
+          setCheckoutDesign(design);
+        }}
       />
     );
   }

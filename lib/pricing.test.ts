@@ -22,4 +22,9 @@ describe("priceCard", () => {
     expect(lines.map(({ id }) => id)).toEqual(["base", "insideStatsPage"]);
     expect(formatPrice(total)).toBe("£10.48");
   });
+
+  it("adds express delivery only when it is chosen", () => {
+    expect(priceCard({ ...card, extras: [], express: true }).total).toBe(799 + 299);
+    expect(priceCard({ ...card, extras: [] }).total).toBe(799);
+  });
 });

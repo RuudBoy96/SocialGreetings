@@ -12,7 +12,7 @@ export default function CreatePage() {
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
       <h1 className="font-serif text-4xl font-medium tracking-tight text-primary">Create your card</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
-        Your chat is read on this device. Checkout comes later, so this page stops at the card and the total.
+        Your chat is read on this device. Only the finished card picture is sent for printing.
       </p>
       <Studio />
     </div>
